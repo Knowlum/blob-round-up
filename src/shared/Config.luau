@@ -34,6 +34,28 @@ Config.Swing = {
 	ConeHalfAngle = 35,
 	Cooldown = 0.6,
 	ServerCooldownGrace = 0.1,
+	GrowTime = 0.08,
+	SweepTime = 0.2,
+	ShrinkTime = 0.15,
+	HopHeight = 1,
+	HopTime = 0.25,
+	SlowFactor = 0.7,
+	SlowTime = 0.35,
+}
+
+Config.Spoon = {
+	RestScale = 0.35,
+	RestTiltDeg = 70,
+	HandleLength = 4.6,
+	HandleThickness = 0.35,
+	BowlWidth = 1.6,
+	BowlThickness = 0.45,
+	BowlLength = 2.2,
+	PivotHeight = -0.5,
+	PivotForward = 0.6,
+	PitchDeg = 15,
+	Color = Color3.fromRGB(205, 210, 220),
+	Reflectance = 0.2,
 }
 
 Config.Bonk = {

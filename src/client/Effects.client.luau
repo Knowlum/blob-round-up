@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Spoon = require(script.Parent:WaitForChild("Spoon"))
 
 local resultEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SwingResult") :: RemoteEvent
 
@@ -126,15 +127,20 @@ for _, player in Players:GetPlayers() do
 end
 
 resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, target: Player?)
-	swish(player)
-	if result == "Catch" then
-		pop(position)
-	elseif result == "Bonk" then
-		impact(position)
-		if target == Players.LocalPlayer then
-			workspace.CurrentCamera:SetAttribute("ShakeUntil", os.clock() + Config.Bonk.ShakeTime)
-		end
+	if player ~= Players.LocalPlayer then
+		Spoon.play(player)
 	end
+	task.delay(Spoon.midSweepDelay(player), function()
+		swish(player)
+		if result == "Catch" then
+			pop(position)
+		elseif result == "Bonk" then
+			impact(position)
+			if target == Players.LocalPlayer then
+				workspace.CurrentCamera:SetAttribute("ShakeUntil", os.clock() + Config.Bonk.ShakeTime)
+			end
+		end
+	end)
 end)
 
 local RunService = game:GetService("RunService")

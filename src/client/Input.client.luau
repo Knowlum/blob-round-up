@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Spoon = require(script.Parent:WaitForChild("Spoon"))
 
 local player = Players.LocalPlayer
 
@@ -78,12 +79,19 @@ swingGui.Parent = player:WaitForChild("PlayerGui")
 local swingEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Swing") :: RemoteEvent
 local lastSwing = -math.huge
 
+local function canSwing(): boolean
+	return workspace:GetAttribute("RoundState") == "Play"
+		and player:GetAttribute("InRound") == true
+		and player:GetAttribute("Stunned") ~= true
+end
+
 swingAction.Pressed:Connect(function()
 	local now = os.clock()
-	if now - lastSwing < Config.Swing.Cooldown then
+	if now - lastSwing < Config.Swing.Cooldown or not canSwing() then
 		return
 	end
 	lastSwing = now
+	Spoon.play(player)
 	swingEvent:FireServer()
 end)
 
