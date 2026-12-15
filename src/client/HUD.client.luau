@@ -73,7 +73,7 @@ panelLayout.Parent = panel
 
 local title = label("Title", panel)
 title.Size = UDim2.new(1, 0, 0, 44)
-title.Text = "Round over"
+title.Text = "Final standings"
 title.LayoutOrder = 0
 
 gui.Parent = player:WaitForChild("PlayerGui")
@@ -145,11 +145,16 @@ RunService.RenderStepped:Connect(function()
 		then math.max(0, math.ceil(endsAt - workspace:GetServerTimeNow()))
 		else nil
 	if state == "Lobby" then
-		status.Text = if left then "Round starts in " .. left else "Waiting for players"
+		local round = workspace:GetAttribute("Round")
+		local rounds = workspace:GetAttribute("Rounds")
+		local roundText = if typeof(round) == "number" and typeof(rounds) == "number"
+			then string.format("Round %d of %d", round, rounds)
+			else "Round"
+		status.Text = if left then roundText .. " starts in " .. left else "Waiting for players"
 	elseif state == "Play" then
 		status.Text = if left then string.format("%d:%02d", left // 60, left % 60) else ""
 	elseif state == "Results" then
-		status.Text = if left then "Next round in " .. left else ""
+		status.Text = if left then "Next match in " .. left else ""
 	else
 		status.Text = ""
 	end

@@ -77,6 +77,7 @@ def build():
 
     post_h = WALL_HEIGHT + 2
     half = seg_len / 2
+    plate_w = (seg_len - 1.2) / 2 - 0.05
 
     def door(name, index):
         a = math.radians(index * 360 / SEGMENTS)
@@ -91,7 +92,8 @@ def build():
             part("PostLeft", [1.2, post_h, WALL_THICKNESS + 0.4], at(-half, post_h / 2), FRAME, rot),
             part("PostRight", [1.2, post_h, WALL_THICKNESS + 0.4], at(half, post_h / 2), FRAME, rot),
             part("Lintel", [seg_len + 1.2, 1.2, WALL_THICKNESS + 0.4], at(0, post_h - 0.6), FRAME, rot),
-            part("Panel", [seg_len - 1.2, post_h - 1.2, WALL_THICKNESS * 0.5], at(0, (post_h - 1.2) / 2), DOOR, rot),
+            part("PanelLeft", [plate_w, post_h - 1.2, WALL_THICKNESS * 0.5], at(-plate_w / 2 - 0.025, (post_h - 1.2) / 2), DOOR, rot),
+            part("PanelRight", [plate_w, post_h - 1.2, WALL_THICKNESS * 0.5], at(plate_w / 2 + 0.025, (post_h - 1.2) / 2), DOOR, rot),
         ])
 
     doors = model("Doors", [door(f"Door{n + 1}", index) for n, index in enumerate(door_indices)])

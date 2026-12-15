@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local BlobAI = require(script.Parent:WaitForChild("BlobAI"))
+local Doors = require(script.Parent:WaitForChild("Doors"))
 
 local cfg = Config.Round
 
@@ -32,24 +33,13 @@ local function roundPlayers(): { Player }
 	return list
 end
 
-local function placePlayers()
-	local players = roundPlayers()
-	for i, player in players do
-		local character = player.Character
-		if character then
-			local angle = (i - 1) / #players * 2 * math.pi
-			local at = Vector3.new(math.cos(angle), 0, math.sin(angle)) * cfg.StartRadius
-			local position = at + Vector3.new(0, 3, 0)
-			local facing = if at.Magnitude > 0.01 then position + at else position + Vector3.new(0, 0, -1)
-			character:PivotTo(CFrame.lookAt(position, facing))
-		end
-	end
-end
-
 local function standings(): { { name: string, score: number, place: number } }
 	local list = {}
-	for _, player in roundPlayers() do
-		table.insert(list, { name = player.DisplayName, score = PlayerData.getBlobs(player), place = 0 })
+	for _, player in Players:GetPlayers() do
+		local total = player:GetAttribute("MatchBlobs")
+		if typeof(total) == "number" then
+			table.insert(list, { name = player.DisplayName, score = total, place = 0 })
+		end
 	end
 	table.sort(list, function(a, b)
 		if a.score ~= b.score then
@@ -95,16 +85,21 @@ local function play()
 	for _, player in Players:GetPlayers() do
 		PlayerData.reset(player)
 		PlayerData.setInRound(player, true)
+		if player:GetAttribute("MatchBlobs") == nil then
+			player:SetAttribute("MatchBlobs", 0)
+		end
 	end
-	workspace:SetAttribute("Results", "")
-	placePlayers()
 	setState("Play", cfg.PlayTime)
 
 	local endsAt = now() + cfg.PlayTime
 	local releasing = true
 	task.spawn(function()
+		Doors.open()
+		task.wait(Config.Door.MoveTime)
 		BlobAI.release(Config.Blob.CountPerRound)
 		releasing = false
+		task.wait(Config.Door.HoldOpen)
+		Doors.close()
 	end)
 
 	while now() < endsAt do
@@ -118,18 +113,39 @@ local function play()
 	end
 end
 
-local function results()
-	workspace:SetAttribute("Results", HttpService:JSONEncode(standings()))
+local function endRound()
 	for _, player in Players:GetPlayers() do
+		if PlayerData.isInRound(player) then
+			local total = player:GetAttribute("MatchBlobs")
+			player:SetAttribute("MatchBlobs", (if typeof(total) == "number" then total else 0) + PlayerData.getBlobs(player))
+		end
 		PlayerData.setInRound(player, false)
 	end
 	BlobAI.clear()
+	Doors.close()
+end
+
+local function results()
+	workspace:SetAttribute("Results", HttpService:JSONEncode(standings()))
 	setState("Results", cfg.ResultsTime)
 	task.wait(cfg.ResultsTime)
 end
 
-while true do
-	lobby()
-	play()
+local function match()
+	workspace:SetAttribute("Results", "")
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("MatchBlobs", nil)
+	end
+	for round = 1, cfg.RoundsPerMatch do
+		workspace:SetAttribute("Round", round)
+		lobby()
+		play()
+		endRound()
+	end
 	results()
+end
+
+workspace:SetAttribute("Rounds", cfg.RoundsPerMatch)
+while true do
+	match()
 end

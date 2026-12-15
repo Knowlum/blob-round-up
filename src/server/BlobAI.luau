@@ -315,9 +315,10 @@ function BlobAI.release(count: number)
 			return
 		end
 		local door = doors[(i - 1) % #doors + 1]
-		local panel = door:FindFirstChild("Panel")
-		if panel and panel:IsA("BasePart") then
-			local doorAt = flat(panel.Position)
+		local left = door:FindFirstChild("PostLeft")
+		local right = door:FindFirstChild("PostRight")
+		if left and right and left:IsA("BasePart") and right:IsA("BasePart") then
+			local doorAt = flat((left.Position + right.Position) / 2)
 			local inward = -doorAt.Unit
 			local start = doorAt + inward * cfg.ReleaseInset
 			local spread = rng:NextNumber(-cfg.ReleaseSpreadDeg, cfg.ReleaseSpreadDeg)

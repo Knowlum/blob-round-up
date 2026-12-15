@@ -71,6 +71,15 @@ Config.Spoon = {
 	Reflectance = 0.2,
 }
 
+Config.Door = {
+	MoveTime = 0.4,
+	OpenAngleDeg = 90,
+	HoldOpen = 1,
+	PushDistance = 6,
+	PushTime = 0.25,
+	ZoneMargin = 1,
+}
+
 Config.Bonk = {
 	StunTime = 1.5,
 	ImmunityAfterStun = 3,
@@ -115,10 +124,10 @@ Config.Blob = {
 
 Config.Round = {
 	MinPlayers = 1,
-	LobbyCountdown = 10,
+	LobbyCountdown = 5,
+	RoundsPerMatch = 3,
 	PlayTime = 90,
 	ResultsTime = 8,
-	StartRadius = 6,
 }
 
 return Config

@@ -1167,19 +1167,65 @@
               }
             },
             {
-              "name": "Panel",
+              "name": "PanelLeft",
               "className": "Part",
               "properties": {
                 "Anchored": true,
                 "Size": [
-                  7.3537,
+                  3.6268,
                   6.8,
                   1.0
                 ],
                 "CFrame": {
                   "CFrame": {
                     "position": [
-                      -0.0,
+                      -1.8384,
+                      3.4,
+                      -31.0
+                    ],
+                    "orientation": [
+                      [
+                        1.0,
+                        0,
+                        0.0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.0,
+                        0,
+                        1.0
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.95,
+                  0.55,
+                  0.2
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "PanelRight",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  3.6268,
+                  6.8,
+                  1.0
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      1.8384,
                       3.4,
                       -31.0
                     ],
@@ -1357,21 +1403,67 @@
               }
             },
             {
-              "name": "Panel",
+              "name": "PanelLeft",
               "className": "Part",
               "properties": {
                 "Anchored": true,
                 "Size": [
-                  7.3537,
+                  3.6268,
                   6.8,
                   1.0
                 ],
                 "CFrame": {
                   "CFrame": {
                     "position": [
-                      26.8468,
+                      27.766,
                       3.4,
-                      15.5
+                      13.9079
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        -0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.95,
+                  0.55,
+                  0.2
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "PanelRight",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  3.6268,
+                  6.8,
+                  1.0
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      25.9276,
+                      3.4,
+                      17.0921
                     ],
                     "orientation": [
                       [
@@ -1547,21 +1639,67 @@
               }
             },
             {
-              "name": "Panel",
+              "name": "PanelLeft",
               "className": "Part",
               "properties": {
                 "Anchored": true,
                 "Size": [
-                  7.3537,
+                  3.6268,
                   6.8,
                   1.0
                 ],
                 "CFrame": {
                   "CFrame": {
                     "position": [
-                      -26.8468,
+                      -25.9276,
                       3.4,
-                      15.5
+                      17.0921
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.95,
+                  0.55,
+                  0.2
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "PanelRight",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  3.6268,
+                  6.8,
+                  1.0
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -27.766,
+                      3.4,
+                      13.9079
                     ],
                     "orientation": [
                       [
