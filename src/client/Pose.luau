@@ -161,26 +161,11 @@ local function stunProgress(subject: Instance): number?
 end
 
 local function stunWeight(u: number): number
-	local ramp = stun.Ramp / stunTime
-	return smooth(math.min(1, u / ramp)) * smooth(math.min(1, (1 - u) / ramp))
-end
-
-local function rampArea(a: number): number
-	return a * a * a - a * a * a * a / 2
+	return smooth(math.min(1, (1 - u) * stunTime / stun.RampOut))
 end
 
 local function spinProgress(u: number): number
-	local ramp = stun.Ramp / stunTime
-	local total = 1 - ramp
-	local covered
-	if u < ramp then
-		covered = ramp * rampArea(u / ramp)
-	elseif u > 1 - ramp then
-		covered = total - ramp * rampArea((1 - u) / ramp)
-	else
-		covered = ramp / 2 + (u - ramp)
-	end
-	return covered / total
+	return 1 - (1 - u) * (1 - u)
 end
 
 local function swingTarget(name: string, t: number?, mode: string?): (Vector3?, number)

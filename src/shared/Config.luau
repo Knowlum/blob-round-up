@@ -107,11 +107,13 @@ Config.Bonk = {
 	BlobsDropped = 2,
 	ShakeTime = 0.3,
 	ShakeStrength = 0.6,
+	BlinkHz = 7,
+	BlinkTransparency = 0.8,
 }
 
 Config.Stun = {
-	SpinTurns = 3,
-	Ramp = 0.15,
+	SpinTurns = 2,
+	RampOut = 0.15,
 	LeanDeg = 14,
 	PoseDeg = {
 		RightHip = Vector3.new(80, 0, 0),
@@ -122,10 +124,10 @@ Config.Stun = {
 		Neck = Vector3.new(15, 0, 0),
 	},
 	StarCount = 3,
-	StarRadius = 1.4,
+	StarRadius = 1.7,
 	StarHeight = 1.7,
 	StarTurnsPerSecond = 1.3,
-	StarSize = 1.1,
+	StarSize = 1.8,
 }
 
 Config.Blob = {
@@ -166,12 +168,7 @@ Config.RoundFX = {
 	WarningTime = 3,
 	BorderMaxOpacity = 0.65,
 	BorderThickness = 0.14,
-	ParticleRateStart = 12,
-	ParticleRateEnd = 140,
-	ParticleSpeedStart = 6,
-	ParticleSpeedEnd = 26,
-	ParticleSize = 0.45,
-	ParticleMax = 260,
+	PulseFade = 0.6,
 	FlashTime = 0.35,
 	EndTextDelay = 0.7,
 	EndTextShrink = 0.35,

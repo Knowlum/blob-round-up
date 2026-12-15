@@ -133,6 +133,46 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
+local blinking: { [Model]: boolean } = {}
+
+local function setFade(character: Model, amount: number)
+	for _, part in character:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.LocalTransparencyModifier = amount
+		end
+	end
+end
+
+local function blink(subject: Instance, character: Model?, hidden: boolean)
+	if not character then
+		return
+	end
+	if subject:GetAttribute("Immune") == true then
+		setFade(character, if hidden then Config.Bonk.BlinkTransparency else 0)
+		blinking[character] = true
+	elseif blinking[character] then
+		setFade(character, 0)
+		blinking[character] = nil
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	local hidden = math.floor(os.clock() * Config.Bonk.BlinkHz * 2) % 2 == 1
+	for _, player in Players:GetPlayers() do
+		blink(player, player.Character, hidden)
+	end
+	for _, dummy in CollectionService:GetTagged("BonkDummy") do
+		if dummy:IsA("Model") then
+			blink(dummy, dummy, hidden)
+		end
+	end
+	for character in blinking do
+		if not character.Parent then
+			blinking[character] = nil
+		end
+	end
+end)
+
 local function watchPlayer(player: Player)
 	player:GetAttributeChangedSignal("Stunned"):Connect(function()
 		setStars(player)

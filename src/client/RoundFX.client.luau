@@ -9,7 +9,6 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 local fx = Config.RoundFX
 local player = Players.LocalPlayer
 local font = Enum.Font.FredokaOne
-local arenaRadius = Config.Arena.Diameter / 2
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "RoundFX"
@@ -172,72 +171,8 @@ local function hideCount()
 	tween(countStroke, 0.2, { Transparency = 1 })
 end
 
-local particleFolder = Instance.new("Folder")
-particleFolder.Name = "RoundFX"
-particleFolder.Parent = workspace
-
-type Particle = { part: Part, angle: number, radius: number, height: number, speed: number }
-local particles: { Particle } = {}
-local spawnBudget = 0
-local rng = Random.new()
-
-local function spawnParticle(intensity: number)
-	if #particles >= fx.ParticleMax then
-		return
-	end
-	local part = Instance.new("Part")
-	part.Name = "Spark"
-	part.Shape = Enum.PartType.Ball
-	part.Size = Vector3.one * fx.ParticleSize
-	part.Material = Enum.Material.Neon
-	part.Color = Color3.new(1, 1, 1):Lerp(fx.TextColor, rng:NextNumber(0, 0.5))
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.CastShadow = false
-	part.Parent = particleFolder
-	table.insert(particles, {
-		part = part,
-		angle = rng:NextNumber(0, 2 * math.pi),
-		radius = rng:NextNumber(0.1, 0.8) * arenaRadius,
-		height = rng:NextNumber(0.5, 4),
-		speed = fx.ParticleSpeedStart + (fx.ParticleSpeedEnd - fx.ParticleSpeedStart) * intensity,
-	})
-end
-
-local function stepParticles(dt: number, intensity: number)
-	for i = #particles, 1, -1 do
-		local particle = particles[i]
-		particle.speed += (fx.ParticleSpeedEnd * (0.5 + intensity)) * dt
-		particle.radius += particle.speed * dt
-		if particle.radius >= arenaRadius - 0.5 then
-			particle.part:Destroy()
-			table.remove(particles, i)
-		else
-			particle.part.Position = Vector3.new(
-				math.cos(particle.angle) * particle.radius,
-				particle.height,
-				math.sin(particle.angle) * particle.radius
-			)
-		end
-	end
-end
-
-local function burstParticles()
-	for _, particle in particles do
-		local part = particle.part
-		tween(part, 0.3, { Size = Vector3.one * fx.ParticleSize * 3, Transparency = 1 })
-		task.delay(0.35, function()
-			part:Destroy()
-		end)
-	end
-	table.clear(particles)
-end
-
 local function playRoundEnd()
 	setBorder(0)
-	burstParticles()
 	flash.BackgroundTransparency = 0
 	tween(flash, fx.FlashTime, { BackgroundTransparency = 1 })
 	task.delay(fx.EndTextDelay, function()
@@ -262,7 +197,7 @@ local lastState: any = workspace:GetAttribute("RoundState")
 local countdownKey: number? = nil
 local stage = ""
 
-RunService.RenderStepped:Connect(function(dt: number)
+RunService.RenderStepped:Connect(function()
 	local state = workspace:GetAttribute("RoundState")
 	local endsAt = workspace:GetAttribute("RoundEndsAt")
 	local now = workspace:GetServerTimeNow()
@@ -285,19 +220,13 @@ RunService.RenderStepped:Connect(function(dt: number)
 		lastState = state
 	end
 
-	local intensity = 0
-	if state == "Play" and left and left <= fx.WarningTime then
-		intensity = math.clamp(1 - left / fx.WarningTime, 0, 1)
-		setBorder(fx.BorderMaxOpacity * intensity)
-		spawnBudget += (fx.ParticleRateStart + (fx.ParticleRateEnd - fx.ParticleRateStart) * intensity * intensity) * dt
-		while spawnBudget >= 1 do
-			spawnBudget -= 1
-			spawnParticle(intensity)
-		end
+	if state == "Play" and left and left > 0 and left <= fx.WarningTime then
+		local sinceTick = math.ceil(left) - left
+		local fade = math.max(0, 1 - sinceTick / fx.PulseFade)
+		setBorder(fx.BorderMaxOpacity * fade * fade)
 	elseif state == "Play" then
 		setBorder(0)
 	end
-	stepParticles(dt, intensity)
 
 	if state == "Lobby" and left and typeof(endsAt) == "number" then
 		if countdownKey ~= endsAt then
