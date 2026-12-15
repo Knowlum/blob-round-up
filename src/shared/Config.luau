@@ -36,18 +36,6 @@ Config.Swing = {
 	ServerCooldownGrace = 0.1,
 }
 
-Config.TestBlobs = {
-	Positions = {
-		Vector3.new(0, 1, -2),
-		Vector3.new(-4, 1, -16),
-		Vector3.new(9, 1, 2),
-		Vector3.new(-19, 1, 4),
-		Vector3.new(21, 1, -3),
-		Vector3.new(3, 1, -22),
-	},
-	RespawnDelay = 2,
-}
-
 Config.Bonk = {
 	StunTime = 1.5,
 	ImmunityAfterStun = 3,
@@ -61,6 +49,21 @@ Config.Blob = {
 	ScareRadius = 12,
 	CalmRadius = 20,
 	CalmTime = 2,
+	Radius = 1,
+	TurnRateDeg = 540,
+	LookAhead = 1.5,
+	WallMargin = 4,
+	WanderRadius = 26,
+	WanderRetarget = 4,
+	WanderPauseMin = 0.5,
+	WanderPauseMax = 1.5,
+	HopHeight = 1.5,
+	HopTime = 0.35,
+	ReleaseInset = 3,
+	ReleaseTime = 1,
+	ReleaseInterval = 0.3,
+	ReleaseSpreadDeg = 25,
+	RefillDelay = 2,
 }
 
 Config.Round = {
