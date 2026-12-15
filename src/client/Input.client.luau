@@ -1,5 +1,6 @@
 --!strict
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -7,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Spoon = require(script.Parent:WaitForChild("Spoon"))
+local SwingArea = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SwingArea"))
 
 local player = Players.LocalPlayer
 
@@ -85,14 +87,56 @@ local function canSwing(): boolean
 		and player:GetAttribute("Stunned") ~= true
 end
 
+local blobs = workspace:WaitForChild("Blobs")
+
+local function bonkable(subject: Instance): boolean
+	return subject:GetAttribute("InRound") == true
+		and subject:GetAttribute("Stunned") ~= true
+		and subject:GetAttribute("Immune") ~= true
+end
+
+local function predictMode(): string
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return "Catch"
+	end
+	local origin = root.CFrame
+	for _, blob in blobs:GetChildren() do
+		if blob:IsA("BasePart") and SwingArea.contains(origin, blob.Position, Config.Blob.Radius) then
+			return "Catch"
+		end
+	end
+	local candidates: { { subject: Instance, model: Instance? } } = {}
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			table.insert(candidates, { subject = other :: Instance, model = other.Character })
+		end
+	end
+	for _, dummy in CollectionService:GetTagged("BonkDummy") do
+		table.insert(candidates, { subject = dummy, model = dummy })
+	end
+	for _, candidate in candidates do
+		local model = candidate.model
+		local otherRoot = model and model:FindFirstChild("HumanoidRootPart")
+		if otherRoot and otherRoot:IsA("BasePart") and bonkable(candidate.subject) then
+			if SwingArea.contains(origin, otherRoot.Position, 0) then
+				return "Bonk"
+			end
+		end
+	end
+	return "Catch"
+end
+
 swingAction.Pressed:Connect(function()
 	local now = os.clock()
 	if now - lastSwing < Config.Swing.Cooldown or not canSwing() then
 		return
 	end
 	lastSwing = now
-	Spoon.play(player)
-	swingEvent:FireServer()
+	local mode = predictMode()
+	Spoon.play(player, mode)
+	swingEvent:FireServer(mode)
 end)
 
 playContext.Parent = player:WaitForChild("PlayerScripts")

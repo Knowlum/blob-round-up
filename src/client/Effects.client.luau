@@ -1,4 +1,5 @@
 --!strict
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -74,8 +75,8 @@ local function impact(position: Vector3)
 	Debris:AddItem(part, 0.4)
 end
 
-local function setStars(player: Player)
-	local character = player.Character
+local function setStars(player: Instance)
+	local character = if player:IsA("Player") then player.Character else player
 	local head = character and character:FindFirstChild("Head")
 	if not head then
 		return
@@ -121,20 +122,33 @@ local function watchPlayer(player: Player)
 	setStars(player)
 end
 
+local function watchDummy(dummy: Instance)
+	dummy:GetAttributeChangedSignal("Stunned"):Connect(function()
+		setStars(dummy)
+	end)
+	setStars(dummy)
+end
+
+CollectionService:GetInstanceAddedSignal("BonkDummy"):Connect(watchDummy)
+for _, dummy in CollectionService:GetTagged("BonkDummy") do
+	watchDummy(dummy)
+end
+
 Players.PlayerAdded:Connect(watchPlayer)
 for _, player in Players:GetPlayers() do
 	watchPlayer(player)
 end
 
-resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, target: Player?)
+resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, extra: any)
+	local target: Instance? = if typeof(extra) == "Instance" then extra else nil
 	if result == "Start" then
 		if player ~= Players.LocalPlayer then
-			Spoon.play(player)
+			Spoon.play(player, if extra == "Bonk" then "Bonk" else "Catch")
 		end
 		task.delay(Spoon.midSweepDelay(player), swish, player)
 		return
 	end
-	task.delay(Spoon.midSweepDelay(player), function()
+	task.delay(if result == "Bonk" then Spoon.hitDelay(player) else Spoon.midSweepDelay(player), function()
 		if result == "Catch" then
 			pop(position)
 		elseif result == "Bonk" then

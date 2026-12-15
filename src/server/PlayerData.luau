@@ -10,12 +10,12 @@ local function now(): number
 	return workspace:GetServerTimeNow()
 end
 
-local function timeAttribute(player: Player, name: string): number
+local function timeAttribute(player: Instance, name: string): number
 	local value = player:GetAttribute(name)
 	return if typeof(value) == "number" then value else 0
 end
 
-local function blobsValue(player: Player): IntValue?
+local function blobsValue(player: Instance): IntValue?
 	local stats = player:FindFirstChild("leaderstats")
 	local value = stats and stats:FindFirstChild("Blobs")
 	if value and value:IsA("IntValue") then
@@ -37,32 +37,32 @@ local function setup(player: Player)
 	stats.Parent = player
 end
 
-function PlayerData.getBlobs(player: Player): number
+function PlayerData.getBlobs(player: Instance): number
 	local value = blobsValue(player)
 	return if value then value.Value else 0
 end
 
-function PlayerData.addBlobs(player: Player, amount: number)
+function PlayerData.addBlobs(player: Instance, amount: number)
 	local value = blobsValue(player)
 	if value then
 		value.Value = math.max(0, value.Value + amount)
 	end
 end
 
-local function humanoidOf(player: Player): Humanoid?
-	local character = player.Character
+local function humanoidOf(player: Instance): Humanoid?
+	local character = if player:IsA("Player") then player.Character else player
 	return character and character:FindFirstChildOfClass("Humanoid")
 end
 
-function PlayerData.isStunned(player: Player): boolean
+function PlayerData.isStunned(player: Instance): boolean
 	return now() < timeAttribute(player, "StunnedUntil")
 end
 
-function PlayerData.isImmune(player: Player): boolean
+function PlayerData.isImmune(player: Instance): boolean
 	return now() < timeAttribute(player, "ImmuneUntil")
 end
 
-function PlayerData.isInRound(player: Player): boolean
+function PlayerData.isInRound(player: Instance): boolean
 	return player:GetAttribute("InRound") == true
 end
 
@@ -70,11 +70,11 @@ function PlayerData.setInRound(player: Player, inRound: boolean)
 	player:SetAttribute("InRound", inRound)
 end
 
-function PlayerData.canBeBonked(player: Player): boolean
+function PlayerData.canBeBonked(player: Instance): boolean
 	return PlayerData.isInRound(player) and not PlayerData.isStunned(player) and not PlayerData.isImmune(player)
 end
 
-function PlayerData.stun(player: Player)
+function PlayerData.stun(player: Instance)
 	local stunEnd = now() + Config.Bonk.StunTime
 	player:SetAttribute("StunnedUntil", stunEnd)
 	player:SetAttribute("ImmuneUntil", stunEnd + Config.Bonk.ImmunityAfterStun)

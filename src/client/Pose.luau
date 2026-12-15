@@ -13,13 +13,21 @@ type Offset = {
 }
 
 local swing = Config.Swing
+local overhead = Config.Overhead
+local overheadJoints = { LeftShoulder = true, RightShoulder = true }
 
 local startedAt: { [Player]: number } = {}
+local pressedAt: { [Player]: number } = {}
+local modes: { [Player]: string } = {}
 local jointCache: { [Model]: { [string]: Instance } } = {}
 local offsets: { [Instance]: Offset } = {}
 
 local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
+end
+
+local function snap(x: number): number
+	return 1 - (1 - x) ^ 3
 end
 
 local function elapsed(player: Player, now: number): number?
@@ -28,11 +36,14 @@ local function elapsed(player: Player, now: number): number?
 		return nil
 	end
 	local t = now - started
-	if t < 0 then
-		return nil
-	end
 	if t >= swing.HopTime then
 		startedAt[player] = nil
+		pressedAt[player] = nil
+		modes[player] = nil
+		return nil
+	end
+	local pressed = pressedAt[player]
+	if t < 0 and not (modes[player] == "Bonk" and pressed and now >= pressed) then
 		return nil
 	end
 	return t
@@ -48,13 +59,16 @@ local function poseWeight(t: number): number
 	return smooth(math.min(1, u / ramp)) * smooth(math.min(1, (1 - u) / ramp))
 end
 
-function Pose.play(player: Player, delay: number?)
-	startedAt[player] = os.clock() + (delay or 0)
+function Pose.play(player: Player, delay: number?, mode: string?)
+	local now = os.clock()
+	startedAt[player] = now + (delay or 0)
+	pressedAt[player] = now
+	modes[player] = mode or "Catch"
 end
 
 function Pose.lift(player: Player): number
 	local t = elapsed(player, os.clock())
-	return if t then hopHeight(t) else 0
+	return if t and t > 0 then hopHeight(t) else 0
 end
 
 local function findJoint(character: Model, name: string): Instance?
@@ -116,19 +130,31 @@ local function setOffset(joint: Instance, offset: CFrame?)
 	end
 end
 
-local function apply(character: Model, t: number?)
-	local lift = if t then hopHeight(t) else 0
+local function overheadArm(t: number): Vector3
+	local a = snap(math.clamp(t / swing.SweepTime, 0, 1))
+	return overhead.ShoulderUp:Lerp(overhead.ShoulderFront, a)
+end
+
+local function apply(character: Model, t: number?, mode: string?)
+	local lift = if t and t > 0 then hopHeight(t) else 0
 	local root = findJoint(character, "Root") or findJoint(character, "RootJoint")
 	if root then
 		local frame = jointFrame(root)
 		setOffset(root, if lift > 0 and frame then CFrame.new(frame:VectorToObjectSpace(Vector3.new(0, lift, 0))) else nil)
 	end
-	local weight = if t then poseWeight(t) else 0
+	local weight = if t and t > 0 then poseWeight(t) else 0
+	local bonk = mode == "Bonk" and t ~= nil
 	for name, degrees in swing.PoseDeg do
 		local joint = findJoint(character, name)
 		if joint then
-			local angles = degrees * (math.pi / 180 * weight)
-			setOffset(joint, if weight > 0 then CFrame.Angles(angles.X, angles.Y, angles.Z) else nil)
+			local jointWeight = weight
+			local target = degrees
+			if bonk and overheadJoints[name] and t then
+				target = overheadArm(t)
+				jointWeight = if t <= 0 then 1 else smooth(math.min(1, (1 - t / swing.HopTime) / swing.PoseRamp))
+			end
+			local angles = target * (math.pi / 180 * jointWeight)
+			setOffset(joint, if jointWeight > 0 then CFrame.Angles(angles.X, angles.Y, angles.Z) else nil)
 		end
 	end
 end
@@ -138,7 +164,7 @@ RunService.PreSimulation:Connect(function()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		if character then
-			apply(character, elapsed(player, now))
+			apply(character, elapsed(player, now), modes[player])
 		end
 	end
 	for joint in offsets do
@@ -155,6 +181,8 @@ end)
 
 Players.PlayerRemoving:Connect(function(player: Player)
 	startedAt[player] = nil
+	pressedAt[player] = nil
+	modes[player] = nil
 end)
 
 return Pose

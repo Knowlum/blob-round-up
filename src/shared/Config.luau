@@ -56,6 +56,15 @@ Config.Swing = {
 	SlowTime = 0.35,
 }
 
+Config.Overhead = {
+	StartPitchDeg = 180,
+	EndPitchDeg = -25,
+	PivotUpStart = 1.9,
+	PivotUpEnd = 0.3,
+	ShoulderUp = Vector3.new(170, 0, 0),
+	ShoulderFront = Vector3.new(80, 0, 0),
+}
+
 Config.Spoon = {
 	RestScale = 0.35,
 	RestTiltDeg = 70,

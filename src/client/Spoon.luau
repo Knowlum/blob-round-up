@@ -31,8 +31,13 @@ local folder = Instance.new("Folder")
 folder.Name = "Spoons"
 folder.Parent = workspace
 
+local overhead = Config.Overhead
+local overheadStart = math.rad(overhead.StartPitchDeg)
+local overheadEnd = math.rad(overhead.EndPitchDeg)
+
 local visuals: { [Player]: Visual } = {}
 local startedAt: { [Player]: number } = {}
+local modes: { [Player]: string } = {}
 
 local function spoonPart(name: string): Part
 	local part = Instance.new("Part")
@@ -104,6 +109,18 @@ local function arcGrip(root: BasePart, yaw: number, lift: number): CFrame
 		* CFrame.Angles(-pitch, 0, 0)
 end
 
+local function overheadGrip(root: BasePart, a: number, lift: number): CFrame
+	local forward = root.CFrame.LookVector
+	local flat = Vector3.new(forward.X, 0, forward.Z)
+	if flat.Magnitude < 0.01 then
+		flat = Vector3.new(0, 0, -1)
+	end
+	local base = CFrame.lookAt(root.Position, root.Position + flat.Unit)
+	return base
+		* CFrame.new(0, lerp(overhead.PivotUpStart, overhead.PivotUpEnd, a) + lift, -look.PivotForward)
+		* CFrame.Angles(lerp(overheadStart, overheadEnd, a), 0, 0)
+end
+
 local function elapsed(player: Player, now: number): number?
 	local started = startedAt[player]
 	if not started then
@@ -135,9 +152,11 @@ local function slowDown(player: Player)
 	end)
 end
 
-function Spoon.play(player: Player)
+function Spoon.play(player: Player, mode: string?)
+	local chosen = mode or "Catch"
 	startedAt[player] = os.clock()
-	Pose.play(player, sweepStart)
+	modes[player] = chosen
+	Pose.play(player, sweepStart, chosen)
 	if player == Players.LocalPlayer then
 		slowDown(player)
 	end
@@ -149,6 +168,14 @@ function Spoon.midSweepDelay(player: Player): number
 		return 0
 	end
 	return math.max(0, started + midSweep - os.clock())
+end
+
+function Spoon.hitDelay(player: Player): number
+	local started = startedAt[player]
+	if not started then
+		return 0
+	end
+	return math.max(0, started + sweepEnd - os.clock())
 end
 
 local function update(player: Player, now: number)
@@ -174,7 +201,18 @@ local function update(player: Player, now: number)
 		place(visual, rest, look.RestScale)
 	else
 		local lift = Pose.lift(player)
-		if t < sweepStart then
+		if modes[player] == "Bonk" then
+			if t < sweepStart then
+				place(visual, overheadGrip(root, 0, lift), 1)
+			elseif t < sweepEnd then
+				place(visual, overheadGrip(root, snap((t - sweepStart) / swing.SweepTime), lift), 1)
+			elseif t < shrinkStart then
+				place(visual, overheadGrip(root, 1, lift), 1)
+			else
+				local a = (t - shrinkStart) / swing.ShrinkTime
+				place(visual, overheadGrip(root, 1, lift):Lerp(rest, a * a * a), lerp(1, look.RestScale, snap(a)))
+			end
+		elseif t < sweepStart then
 			place(visual, arcGrip(root, startAngle, lift), 1)
 		elseif t < sweepEnd then
 			local a = snap((t - sweepStart) / swing.SweepTime)
@@ -207,6 +245,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	end
 	visuals[player] = nil
 	startedAt[player] = nil
+	modes[player] = nil
 end)
 
 return Spoon
