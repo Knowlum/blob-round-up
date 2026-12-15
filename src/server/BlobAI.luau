@@ -31,6 +31,7 @@ type Blob = {
 	timer: number,
 	pause: number,
 	calm: number,
+	bob: number,
 }
 
 local blobs: { Blob } = {}
@@ -194,6 +195,10 @@ local function update(blob: Blob, dt: number): boolean
 			blob.heading = turnToward(blob.heading, steered, turnRate * dt)
 			if isClear(blob.position, blob.heading, step + 0.05) then
 				blob.position += blob.heading * step
+				blob.bob += dt * cfg.BobRate * speed / cfg.WanderSpeed
+				if hop == 0 then
+					hop = cfg.BobHeight * math.abs(math.sin(blob.bob))
+				end
 			end
 		elseif blob.state == "Wander" then
 			blob.target = nil
@@ -209,6 +214,31 @@ local function update(blob: Blob, dt: number): boolean
 	return true
 end
 
+local function addEye(body: BasePart, side: number)
+	local function piece(name: string, size: number, offset: Vector3, color: Color3)
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Shape = Enum.PartType.Ball
+		part.Size = Vector3.one * size
+		part.Color = color
+		part.Material = Enum.Material.SmoothPlastic
+		part.Anchored = false
+		part.Massless = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.CFrame = body.CFrame * CFrame.new(offset * cfg.Radius)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = body
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = body
+	end
+	piece("Eye", 0.6 * cfg.Radius, Vector3.new(0.38 * side, 0.35, -0.75), Color3.new(1, 1, 1))
+	piece("Pupil", 0.3 * cfg.Radius, Vector3.new(0.4 * side, 0.38, -0.98), Color3.fromRGB(25, 25, 35))
+end
+
 function BlobAI.spawn(position: Vector3, direction: Vector3, state: string?)
 	nextId += 1
 	local part = Instance.new("Part")
@@ -218,7 +248,7 @@ function BlobAI.spawn(position: Vector3, direction: Vector3, state: string?)
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
-	part.Color = Color3.fromRGB(255, 170, 60)
+	part.Color = cfg.Colors[rng:NextInteger(1, #cfg.Colors)]
 	part.Material = Enum.Material.SmoothPlastic
 
 	local heading = flat(direction)
@@ -233,9 +263,12 @@ function BlobAI.spawn(position: Vector3, direction: Vector3, state: string?)
 		timer = 0,
 		pause = 0,
 		calm = 0,
+		bob = rng:NextNumber(0, math.pi),
 	}
 	setState(blob, state or "Wander")
 	place(blob, 0)
+	addEye(part, -1)
+	addEye(part, 1)
 	part.Parent = folder
 	table.insert(blobs, blob)
 end

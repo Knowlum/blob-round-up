@@ -66,6 +66,16 @@ Config.Blob = {
 	ReleaseInterval = 0.3,
 	ReleaseSpreadDeg = 25,
 	DropDistance = 3,
+	BobHeight = 0.35,
+	BobRate = 9,
+	Colors = {
+		Color3.fromRGB(255, 150, 60),
+		Color3.fromRGB(255, 95, 95),
+		Color3.fromRGB(90, 170, 255),
+		Color3.fromRGB(240, 100, 170),
+		Color3.fromRGB(255, 215, 70),
+		Color3.fromRGB(170, 120, 240),
+	},
 }
 
 Config.Round = {
