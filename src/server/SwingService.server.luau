@@ -94,7 +94,7 @@ swingEvent.OnServerEvent:Connect(function(player: Player)
 		return
 	end
 
-	if PlayerData.isStunned(player) then
+	if workspace:GetAttribute("RoundState") ~= "Play" or PlayerData.isStunned(player) then
 		return
 	end
 	local root = rootOf(player)

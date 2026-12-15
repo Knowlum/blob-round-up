@@ -65,14 +65,15 @@ Config.Blob = {
 	ReleaseTime = 1,
 	ReleaseInterval = 0.3,
 	ReleaseSpreadDeg = 25,
-	RefillDelay = 2,
 	DropDistance = 3,
 }
 
 Config.Round = {
+	MinPlayers = 1,
 	LobbyCountdown = 10,
 	PlayTime = 90,
 	ResultsTime = 8,
+	StartRadius = 6,
 }
 
 return Config

@@ -106,6 +106,19 @@ local function clearStun(player: Player)
 	player:SetAttribute("Immune", false)
 end
 
+function PlayerData.reset(player: Player)
+	clearStun(player)
+	local value = blobsValue(player)
+	if value then
+		value.Value = 0
+	end
+	local humanoid = humanoidOf(player)
+	if humanoid then
+		humanoid.WalkSpeed = Config.Player.WalkSpeed
+		humanoid.AutoRotate = true
+	end
+end
+
 local function watch(player: Player)
 	setup(player)
 	clearStun(player)

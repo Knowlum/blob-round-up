@@ -35,6 +35,7 @@ type Blob = {
 
 local blobs: { Blob } = {}
 local nextId = 0
+local generation = 0
 local rng = Random.new()
 
 local BlobAI = {}
@@ -258,12 +259,25 @@ function BlobAI.drop(position: Vector3)
 	BlobAI.spawn(from, Vector3.new(0, 0, -1), "Flee")
 end
 
+function BlobAI.clear()
+	generation += 1
+	for _, blob in blobs do
+		blob.part:Destroy()
+	end
+	table.clear(blobs)
+	folder:ClearAllChildren()
+end
+
 function BlobAI.release(count: number)
+	local myGeneration = generation
 	local doors = arena:WaitForChild("Doors"):GetChildren()
 	table.sort(doors, function(a, b)
 		return a.Name < b.Name
 	end)
 	for i = 1, count do
+		if generation ~= myGeneration then
+			return
+		end
 		local door = doors[(i - 1) % #doors + 1]
 		local panel = door:FindFirstChild("Panel")
 		if panel and panel:IsA("BasePart") then
