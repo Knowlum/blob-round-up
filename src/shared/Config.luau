@@ -31,7 +31,8 @@ Config.Camera = {
 
 Config.Swing = {
 	Reach = 7,
-	ConeHalfAngle = 35,
+	Width = 6,
+	CheckTime = 0.2,
 	Cooldown = 0.6,
 	ServerCooldownGrace = 0.1,
 	WindUpTime = 0.035,

@@ -27,7 +27,7 @@ local function swish(player: Player)
 		return
 	end
 	local reach = Config.Swing.Reach
-	local width = 2 * reach * math.sin(math.rad(Config.Swing.ConeHalfAngle))
+	local width = Config.Swing.Width
 	local look = root.CFrame.LookVector
 	local flatLook = Vector3.new(look.X, 0, look.Z)
 	if flatLook.Magnitude < 0.01 then
@@ -127,11 +127,14 @@ for _, player in Players:GetPlayers() do
 end
 
 resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, target: Player?)
-	if player ~= Players.LocalPlayer then
-		Spoon.play(player)
+	if result == "Start" then
+		if player ~= Players.LocalPlayer then
+			Spoon.play(player)
+		end
+		task.delay(Spoon.midSweepDelay(player), swish, player)
+		return
 	end
 	task.delay(Spoon.midSweepDelay(player), function()
-		swish(player)
 		if result == "Catch" then
 			pop(position)
 		elseif result == "Bonk" then
