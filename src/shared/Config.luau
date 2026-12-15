@@ -19,6 +19,7 @@ Config.Input = {
 		{ Up = Enum.KeyCode.W, Down = Enum.KeyCode.S, Left = Enum.KeyCode.A, Right = Enum.KeyCode.D },
 		{ Up = Enum.KeyCode.Up, Down = Enum.KeyCode.Down, Left = Enum.KeyCode.Left, Right = Enum.KeyCode.Right },
 	},
+	SwingKeys = { Enum.KeyCode.Space, Enum.KeyCode.MouseLeftButton, Enum.KeyCode.ButtonX },
 }
 
 Config.Camera = {
@@ -32,6 +33,19 @@ Config.Swing = {
 	Reach = 7,
 	ConeHalfAngle = 35,
 	Cooldown = 0.6,
+	ServerCooldownGrace = 0.1,
+}
+
+Config.TestCritters = {
+	Positions = {
+		Vector3.new(0, 1, -2),
+		Vector3.new(-4, 1, -16),
+		Vector3.new(9, 1, 2),
+		Vector3.new(-19, 1, 4),
+		Vector3.new(21, 1, -3),
+		Vector3.new(3, 1, -22),
+	},
+	RespawnDelay = 2,
 }
 
 Config.Bonk = {

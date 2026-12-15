@@ -6,12 +6,24 @@
       "$className": "Workspace",
       "Arena": {
         "$path": "src/workspace/Arena.model.json"
+      },
+      "Critters": {
+        "$className": "Folder"
       }
     },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Shared": {
         "$path": "src/shared"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "Swing": {
+          "$className": "RemoteEvent"
+        },
+        "SwingResult": {
+          "$className": "RemoteEvent"
+        }
       }
     },
     "ServerScriptService": {

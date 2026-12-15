@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 
@@ -27,6 +28,64 @@ for i, keys in Config.Input.MoveKeys do
 	binding.Right = keys.Right
 	binding.Parent = moveAction
 end
+
+local swingAction = Instance.new("InputAction")
+swingAction.Name = "Swing"
+swingAction.Type = Enum.InputActionType.Bool
+swingAction.Parent = playContext
+
+for _, key in Config.Input.SwingKeys do
+	local binding = Instance.new("InputBinding")
+	binding.Name = key.Name
+	binding.KeyCode = key
+	binding.Parent = swingAction
+end
+
+local swingGui = Instance.new("ScreenGui")
+swingGui.Name = "SwingGui"
+swingGui.ResetOnSpawn = false
+
+local swingButton = Instance.new("TextButton")
+swingButton.Name = "SwingButton"
+swingButton.AnchorPoint = Vector2.new(1, 1)
+swingButton.Position = UDim2.new(1, -40, 1, -40)
+swingButton.Size = UDim2.fromOffset(120, 120)
+swingButton.Text = "SWING"
+swingButton.TextScaled = true
+swingButton.Font = Enum.Font.FredokaOne
+swingButton.TextColor3 = Color3.new(1, 1, 1)
+swingButton.BackgroundColor3 = Color3.fromRGB(255, 140, 40)
+swingButton.BackgroundTransparency = 0.15
+swingButton.AutoButtonColor = true
+swingButton.Parent = swingGui
+
+local swingButtonCorner = Instance.new("UICorner")
+swingButtonCorner.CornerRadius = UDim.new(0.5, 0)
+swingButtonCorner.Parent = swingButton
+
+local touchBinding = Instance.new("InputBinding")
+touchBinding.Name = "Touch"
+touchBinding.UIButton = swingButton
+touchBinding.Parent = swingAction
+
+local function updateSwingButton()
+	swingGui.Enabled = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateSwingButton)
+updateSwingButton()
+swingGui.Parent = player:WaitForChild("PlayerGui")
+
+local swingEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Swing") :: RemoteEvent
+local lastSwing = -math.huge
+
+swingAction.Pressed:Connect(function()
+	local now = os.clock()
+	if now - lastSwing < Config.Swing.Cooldown then
+		return
+	end
+	lastSwing = now
+	swingEvent:FireServer()
+end)
 
 playContext.Parent = player:WaitForChild("PlayerScripts")
 
