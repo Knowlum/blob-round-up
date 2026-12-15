@@ -1,5 +1,5 @@
 {
-  "name": "CritterRoundUp",
+  "name": "BlobRoundUp",
   "tree": {
     "$className": "DataModel",
     "Workspace": {
@@ -7,7 +7,7 @@
       "Arena": {
         "$path": "src/workspace/Arena.model.json"
       },
-      "Critters": {
+      "Blobs": {
         "$className": "Folder"
       }
     },

@@ -8,7 +8,7 @@ local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local swingEvent = remotes:WaitForChild("Swing") :: RemoteEvent
 local resultEvent = remotes:WaitForChild("SwingResult") :: RemoteEvent
-local critters = workspace:WaitForChild("Critters")
+local blobs = workspace:WaitForChild("Blobs")
 
 local minCos = math.cos(math.rad(Config.Swing.ConeHalfAngle))
 local minInterval = Config.Swing.Cooldown - Config.Swing.ServerCooldownGrace
@@ -32,14 +32,14 @@ local function inSwing(root: BasePart, target: Vector3): (boolean, number)
 	return flat.Unit:Dot(flatLook.Unit) >= minCos, distance
 end
 
-local function findCritter(root: BasePart): BasePart?
+local function findBlob(root: BasePart): BasePart?
 	local best: BasePart? = nil
 	local bestDistance = math.huge
-	for _, critter in critters:GetChildren() do
-		if critter:IsA("BasePart") then
-			local hit, distance = inSwing(root, critter.Position)
+	for _, blob in blobs:GetChildren() do
+		if blob:IsA("BasePart") then
+			local hit, distance = inSwing(root, blob.Position)
 			if hit and distance < bestDistance then
-				best = critter
+				best = blob
 				bestDistance = distance
 			end
 		end
@@ -62,11 +62,11 @@ swingEvent.OnServerEvent:Connect(function(player: Player)
 	end
 	lastSwing[player] = now
 
-	local critter = findCritter(root)
-	if critter then
-		local position = critter.Position
-		critter:Destroy()
-		PlayerData.addCritters(player, 1)
+	local blob = findBlob(root)
+	if blob then
+		local position = blob.Position
+		blob:Destroy()
+		PlayerData.addBlobs(player, 1)
 		resultEvent:FireAllClients(player, "Catch", position)
 	else
 		resultEvent:FireAllClients(player, "Miss", root.Position)

@@ -36,7 +36,7 @@ Config.Swing = {
 	ServerCooldownGrace = 0.1,
 }
 
-Config.TestCritters = {
+Config.TestBlobs = {
 	Positions = {
 		Vector3.new(0, 1, -2),
 		Vector3.new(-4, 1, -16),
@@ -51,10 +51,10 @@ Config.TestCritters = {
 Config.Bonk = {
 	StunTime = 1.5,
 	ImmunityAfterStun = 3,
-	CrittersDropped = 2,
+	BlobsDropped = 2,
 }
 
-Config.Critter = {
+Config.Blob = {
 	CountPerRound = 12,
 	WanderSpeed = 6,
 	FleeSpeed = 14,
