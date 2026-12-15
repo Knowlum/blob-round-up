@@ -1,0 +1,1850 @@
+{
+  "className": "Model",
+  "children": [
+    {
+      "name": "Floor",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          66,
+          66
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              -0.5,
+              0
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.8,
+          0.78,
+          0.72
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Shape": "Cylinder"
+      }
+    },
+    {
+      "name": "Walls",
+      "className": "Model",
+      "children": [
+        {
+          "name": "Wall00",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  31.0,
+                  3.0,
+                  0.0
+                ],
+                "orientation": [
+                  [
+                    -0.0,
+                    0,
+                    -1.0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    1.0,
+                    0,
+                    -0.0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall01",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  29.9437,
+                  3.0,
+                  8.0234
+                ],
+                "orientation": [
+                  [
+                    -0.2588,
+                    0,
+                    -0.9659
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.9659,
+                    0,
+                    -0.2588
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall02",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  26.8468,
+                  3.0,
+                  15.5
+                ],
+                "orientation": [
+                  [
+                    -0.5,
+                    0,
+                    -0.866
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.866,
+                    0,
+                    -0.5
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall03",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  21.9203,
+                  3.0,
+                  21.9203
+                ],
+                "orientation": [
+                  [
+                    -0.7071,
+                    0,
+                    -0.7071
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.7071,
+                    0,
+                    -0.7071
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall04",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  15.5,
+                  3.0,
+                  26.8468
+                ],
+                "orientation": [
+                  [
+                    -0.866,
+                    0,
+                    -0.5
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.5,
+                    0,
+                    -0.866
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall05",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  8.0234,
+                  3.0,
+                  29.9437
+                ],
+                "orientation": [
+                  [
+                    -0.9659,
+                    0,
+                    -0.2588
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.2588,
+                    0,
+                    -0.9659
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall06",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0.0,
+                  3.0,
+                  31.0
+                ],
+                "orientation": [
+                  [
+                    -1.0,
+                    0,
+                    -0.0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.0,
+                    0,
+                    -1.0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall07",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -8.0234,
+                  3.0,
+                  29.9437
+                ],
+                "orientation": [
+                  [
+                    -0.9659,
+                    0,
+                    0.2588
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.2588,
+                    0,
+                    -0.9659
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall08",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -15.5,
+                  3.0,
+                  26.8468
+                ],
+                "orientation": [
+                  [
+                    -0.866,
+                    0,
+                    0.5
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.5,
+                    0,
+                    -0.866
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall09",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -21.9203,
+                  3.0,
+                  21.9203
+                ],
+                "orientation": [
+                  [
+                    -0.7071,
+                    0,
+                    0.7071
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.7071,
+                    0,
+                    -0.7071
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall10",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -26.8468,
+                  3.0,
+                  15.5
+                ],
+                "orientation": [
+                  [
+                    -0.5,
+                    0,
+                    0.866
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.866,
+                    0,
+                    -0.5
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall11",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -29.9437,
+                  3.0,
+                  8.0234
+                ],
+                "orientation": [
+                  [
+                    -0.2588,
+                    0,
+                    0.9659
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.9659,
+                    0,
+                    -0.2588
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall12",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -31.0,
+                  3.0,
+                  0.0
+                ],
+                "orientation": [
+                  [
+                    -0.0,
+                    0,
+                    1.0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1.0,
+                    0,
+                    -0.0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall13",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -29.9437,
+                  3.0,
+                  -8.0234
+                ],
+                "orientation": [
+                  [
+                    0.2588,
+                    0,
+                    0.9659
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.9659,
+                    0,
+                    0.2588
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall14",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -26.8468,
+                  3.0,
+                  -15.5
+                ],
+                "orientation": [
+                  [
+                    0.5,
+                    0,
+                    0.866
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.866,
+                    0,
+                    0.5
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall15",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -21.9203,
+                  3.0,
+                  -21.9203
+                ],
+                "orientation": [
+                  [
+                    0.7071,
+                    0,
+                    0.7071
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.7071,
+                    0,
+                    0.7071
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall16",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -15.5,
+                  3.0,
+                  -26.8468
+                ],
+                "orientation": [
+                  [
+                    0.866,
+                    0,
+                    0.5
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.5,
+                    0,
+                    0.866
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall17",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -8.0234,
+                  3.0,
+                  -29.9437
+                ],
+                "orientation": [
+                  [
+                    0.9659,
+                    0,
+                    0.2588
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.2588,
+                    0,
+                    0.9659
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall19",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  8.0234,
+                  3.0,
+                  -29.9437
+                ],
+                "orientation": [
+                  [
+                    0.9659,
+                    0,
+                    -0.2588
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.2588,
+                    0,
+                    0.9659
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall20",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  15.5,
+                  3.0,
+                  -26.8468
+                ],
+                "orientation": [
+                  [
+                    0.866,
+                    0,
+                    -0.5
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.5,
+                    0,
+                    0.866
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall21",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  21.9203,
+                  3.0,
+                  -21.9203
+                ],
+                "orientation": [
+                  [
+                    0.7071,
+                    0,
+                    -0.7071
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.7071,
+                    0,
+                    0.7071
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall22",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  26.8468,
+                  3.0,
+                  -15.5
+                ],
+                "orientation": [
+                  [
+                    0.5,
+                    0,
+                    -0.866
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.866,
+                    0,
+                    0.5
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Wall23",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8.5537,
+              6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  29.9437,
+                  3.0,
+                  -8.0234
+                ],
+                "orientation": [
+                  [
+                    0.2588,
+                    0,
+                    -0.9659
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.9659,
+                    0,
+                    0.2588
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.55,
+              0.57,
+              0.62
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CritterDoor",
+      "className": "Model",
+      "children": [
+        {
+          "name": "PostLeft",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              8,
+              2.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -4.2768,
+                  4.0,
+                  -31.0
+                ],
+                "orientation": [
+                  [
+                    1.0,
+                    0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.0,
+                    0,
+                    1.0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.35,
+              0.36,
+              0.4
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "PostRight",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              8,
+              2.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  4.2768,
+                  4.0,
+                  -31.0
+                ],
+                "orientation": [
+                  [
+                    1.0,
+                    0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.0,
+                    0,
+                    1.0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.35,
+              0.36,
+              0.4
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Lintel",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              9.7537,
+              1.2,
+              2.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -0.0,
+                  7.4,
+                  -31.0
+                ],
+                "orientation": [
+                  [
+                    1.0,
+                    0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.0,
+                    0,
+                    1.0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.35,
+              0.36,
+              0.4
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        },
+        {
+          "name": "Door",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              7.3537,
+              6.8,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -0.0,
+                  3.4,
+                  -31.0
+                ],
+                "orientation": [
+                  [
+                    1.0,
+                    0,
+                    0.0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.0,
+                    0,
+                    1.0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.95,
+              0.55,
+              0.2
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SpawnLocation",
+      "className": "SpawnLocation",
+      "properties": {
+        "Anchored": true,
+        "CanCollide": false,
+        "Size": [
+          8,
+          0.2,
+          8
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              0.1,
+              10
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.95,
+          0.95,
+          0.95
+        ],
+        "Material": "SmoothPlastic",
+        "Transparency": 0.6,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Neutral": true,
+        "Duration": 0
+      }
+    },
+    {
+      "name": "Props",
+      "className": "Model",
+      "children": [
+        {
+          "name": "CratesA",
+          "className": "Model",
+          "children": [
+            {
+              "name": "Crate1",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  4,
+                  4,
+                  4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -16,
+                      2,
+                      -6
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.7,
+                  0.52,
+                  0.32
+                ],
+                "Material": "WoodPlanks",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Crate2",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  4,
+                  4,
+                  4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -12,
+                      2,
+                      -6
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.7,
+                  0.52,
+                  0.32
+                ],
+                "Material": "WoodPlanks",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Crate3",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  4,
+                  4,
+                  4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -14,
+                      6,
+                      -6
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.7,
+                  0.52,
+                  0.32
+                ],
+                "Material": "WoodPlanks",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            }
+          ]
+        },
+        {
+          "name": "CratesB",
+          "className": "Model",
+          "children": [
+            {
+              "name": "Crate1",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  4,
+                  4,
+                  4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      15,
+                      2,
+                      12
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.7,
+                  0.52,
+                  0.32
+                ],
+                "Material": "WoodPlanks",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Crate2",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  4,
+                  4,
+                  4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      19,
+                      2,
+                      12
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.7,
+                  0.52,
+                  0.32
+                ],
+                "Material": "WoodPlanks",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tree",
+          "className": "Model",
+          "children": [
+            {
+              "name": "Trunk",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  9,
+                  3,
+                  3
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      12,
+                      4.5,
+                      -12
+                    ],
+                    "orientation": [
+                      [
+                        0,
+                        -1,
+                        0
+                      ],
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.45,
+                  0.32,
+                  0.22
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "Shape": "Cylinder"
+              }
+            },
+            {
+              "name": "Canopy",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  9,
+                  9,
+                  9
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      12,
+                      11.5,
+                      -12
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.65,
+                  0.35
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "Shape": "Ball",
+                "CanCollide": false,
+                "Transparency": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bench",
+          "className": "Model",
+          "children": [
+            {
+              "name": "Seat",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  10,
+                  0.8,
+                  3
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -10,
+                      1.9,
+                      15
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.4,
+                  0.55,
+                  0.8
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "LegLeft",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1,
+                  1.5,
+                  3
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -14,
+                      0.75,
+                      15
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "LegRight",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1,
+                  1.5,
+                  3
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -6,
+                      0.75,
+                      15
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

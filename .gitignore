@@ -1,0 +1,6 @@
+*.rbxlx
+*.rbxl
+*.lock
+Handoffs/
+*.pdf
+__pycache__/
