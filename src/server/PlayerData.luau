@@ -1,7 +1,19 @@
 --!strict
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 
 local PlayerData = {}
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+local function timeAttribute(player: Player, name: string): number
+	local value = player:GetAttribute(name)
+	return if typeof(value) == "number" then value else 0
+end
 
 local function blobsValue(player: Player): IntValue?
 	local stats = player:FindFirstChild("leaderstats")
@@ -37,9 +49,74 @@ function PlayerData.addBlobs(player: Player, amount: number)
 	end
 end
 
-Players.PlayerAdded:Connect(setup)
-for _, player in Players:GetPlayers() do
+local function humanoidOf(player: Player): Humanoid?
+	local character = player.Character
+	return character and character:FindFirstChildOfClass("Humanoid")
+end
+
+function PlayerData.isStunned(player: Player): boolean
+	return now() < timeAttribute(player, "StunnedUntil")
+end
+
+function PlayerData.isImmune(player: Player): boolean
+	return now() < timeAttribute(player, "ImmuneUntil")
+end
+
+function PlayerData.canBeBonked(player: Player): boolean
+	return not PlayerData.isStunned(player) and not PlayerData.isImmune(player)
+end
+
+function PlayerData.stun(player: Player)
+	local stunEnd = now() + Config.Bonk.StunTime
+	player:SetAttribute("StunnedUntil", stunEnd)
+	player:SetAttribute("ImmuneUntil", stunEnd + Config.Bonk.ImmunityAfterStun)
+	player:SetAttribute("Stunned", true)
+	player:SetAttribute("Immune", false)
+
+	local humanoid = humanoidOf(player)
+	if humanoid then
+		humanoid.WalkSpeed = 0
+		humanoid.AutoRotate = false
+	end
+
+	task.delay(Config.Bonk.StunTime, function()
+		if player:GetAttribute("StunnedUntil") ~= stunEnd then
+			return
+		end
+		player:SetAttribute("Stunned", false)
+		player:SetAttribute("Immune", true)
+		local h = humanoidOf(player)
+		if h then
+			h.WalkSpeed = Config.Player.WalkSpeed
+			h.AutoRotate = true
+		end
+	end)
+
+	task.delay(Config.Bonk.StunTime + Config.Bonk.ImmunityAfterStun, function()
+		if player:GetAttribute("StunnedUntil") == stunEnd then
+			player:SetAttribute("Immune", false)
+		end
+	end)
+end
+
+local function clearStun(player: Player)
+	player:SetAttribute("StunnedUntil", 0)
+	player:SetAttribute("ImmuneUntil", 0)
+	player:SetAttribute("Stunned", false)
+	player:SetAttribute("Immune", false)
+end
+
+local function watch(player: Player)
 	setup(player)
+	clearStun(player)
+	player.CharacterAdded:Connect(function()
+		clearStun(player)
+	end)
+end
+
+Players.PlayerAdded:Connect(watch)
+for _, player in Players:GetPlayers() do
+	watch(player)
 end
 
 return PlayerData

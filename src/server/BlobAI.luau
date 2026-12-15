@@ -239,6 +239,25 @@ function BlobAI.spawn(position: Vector3, direction: Vector3, state: string?)
 	table.insert(blobs, blob)
 end
 
+function BlobAI.drop(position: Vector3)
+	local from = flat(position)
+	local start = rng:NextNumber(0, 360)
+	for _, degrees in steerAngles do
+		local direction = rotate(Vector3.new(1, 0, 0), start + degrees)
+		local distance = cfg.DropDistance
+		if isClear(from, direction, distance + cfg.Radius) then
+			local at = from + direction * distance
+			local limit = arenaRadius - cfg.Radius - 1
+			if at.Magnitude > limit then
+				at = at.Unit * limit
+			end
+			BlobAI.spawn(at, direction, "Flee")
+			return
+		end
+	end
+	BlobAI.spawn(from, Vector3.new(0, 0, -1), "Flee")
+end
+
 function BlobAI.release(count: number)
 	local doors = arena:WaitForChild("Doors"):GetChildren()
 	table.sort(doors, function(a, b)

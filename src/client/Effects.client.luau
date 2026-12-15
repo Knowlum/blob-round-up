@@ -1,5 +1,6 @@
 --!strict
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -58,9 +59,80 @@ local function pop(position: Vector3)
 	Debris:AddItem(part, 0.35)
 end
 
-resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3)
+local function impact(position: Vector3)
+	local part = effectPart()
+	part.Shape = Enum.PartType.Cylinder
+	part.Size = Vector3.new(0.2, 2, 2)
+	part.CFrame = CFrame.new(position.X, 0.15, position.Z) * CFrame.Angles(0, 0, math.rad(90))
+	part.Color = Color3.fromRGB(255, 80, 80)
+	part.Parent = workspace
+	TweenService:Create(part, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.new(0.2, 9, 9),
+		Transparency = 1,
+	}):Play()
+	Debris:AddItem(part, 0.4)
+end
+
+local function setStars(player: Player)
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	if not head then
+		return
+	end
+	local existing = head:FindFirstChild("StunStars")
+	local stunned = player:GetAttribute("Stunned") == true
+	if not stunned then
+		if existing then
+			existing:Destroy()
+		end
+		return
+	end
+	if existing then
+		return
+	end
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "StunStars"
+	billboard.Size = UDim2.fromOffset(90, 34)
+	billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+	billboard.AlwaysOnTop = true
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = "★ ★ ★"
+	label.TextScaled = true
+	label.TextColor3 = Color3.fromRGB(255, 225, 60)
+	label.TextStrokeTransparency = 0.3
+	label.Parent = billboard
+	billboard.Parent = head
+	TweenService:Create(billboard, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+		StudsOffset = Vector3.new(0, 3, 0),
+	}):Play()
+end
+
+local function watchPlayer(player: Player)
+	player:GetAttributeChangedSignal("Stunned"):Connect(function()
+		setStars(player)
+	end)
+	player.CharacterAdded:Connect(function(character: Model)
+		character:WaitForChild("Head")
+		setStars(player)
+	end)
+	setStars(player)
+end
+
+Players.PlayerAdded:Connect(watchPlayer)
+for _, player in Players:GetPlayers() do
+	watchPlayer(player)
+end
+
+resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, target: Player?)
 	swish(player)
 	if result == "Catch" then
 		pop(position)
+	elseif result == "Bonk" then
+		impact(position)
+		if target == Players.LocalPlayer then
+			workspace.CurrentCamera:SetAttribute("ShakeUntil", os.clock() + Config.Bonk.ShakeTime)
+		end
 	end
 end)

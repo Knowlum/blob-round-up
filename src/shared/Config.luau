@@ -40,6 +40,8 @@ Config.Bonk = {
 	StunTime = 1.5,
 	ImmunityAfterStun = 3,
 	BlobsDropped = 2,
+	ShakeTime = 0.3,
+	ShakeStrength = 0.6,
 }
 
 Config.Blob = {
@@ -64,6 +66,7 @@ Config.Blob = {
 	ReleaseInterval = 0.3,
 	ReleaseSpreadDeg = 25,
 	RefillDelay = 2,
+	DropDistance = 3,
 }
 
 Config.Round = {
