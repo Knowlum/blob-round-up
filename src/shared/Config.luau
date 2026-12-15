@@ -10,6 +10,7 @@ Config.Arena = {
 
 Config.Player = {
 	WalkSpeed = 16,
+	TurnSpeedDeg = 720,
 	JumpEnabled = false,
 	MaxPlayers = 5,
 }
