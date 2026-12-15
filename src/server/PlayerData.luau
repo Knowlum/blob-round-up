@@ -62,8 +62,16 @@ function PlayerData.isImmune(player: Player): boolean
 	return now() < timeAttribute(player, "ImmuneUntil")
 end
 
+function PlayerData.isInRound(player: Player): boolean
+	return player:GetAttribute("InRound") == true
+end
+
+function PlayerData.setInRound(player: Player, inRound: boolean)
+	player:SetAttribute("InRound", inRound)
+end
+
 function PlayerData.canBeBonked(player: Player): boolean
-	return not PlayerData.isStunned(player) and not PlayerData.isImmune(player)
+	return PlayerData.isInRound(player) and not PlayerData.isStunned(player) and not PlayerData.isImmune(player)
 end
 
 function PlayerData.stun(player: Player)
@@ -122,6 +130,9 @@ end
 local function watch(player: Player)
 	setup(player)
 	clearStun(player)
+	if player:GetAttribute("InRound") == nil then
+		PlayerData.setInRound(player, false)
+	end
 	player.CharacterAdded:Connect(function()
 		clearStun(player)
 	end)

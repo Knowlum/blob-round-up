@@ -65,6 +65,9 @@ local function nearestPlayer(position: Vector3): (Vector3?, number)
 	local best: Vector3? = nil
 	local bestDistance = math.huge
 	for _, player in Players:GetPlayers() do
+		if player:GetAttribute("InRound") ~= true then
+			continue
+		end
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")

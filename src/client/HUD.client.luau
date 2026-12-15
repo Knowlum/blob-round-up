@@ -30,6 +30,14 @@ status.AnchorPoint = Vector2.new(0.5, 0)
 status.Position = UDim2.new(0.5, 0, 0, 8)
 status.Size = UDim2.fromOffset(420, 48)
 
+local notice = label("Notice", gui)
+notice.AnchorPoint = Vector2.new(0.5, 0)
+notice.Position = UDim2.new(0.5, 0, 0, 58)
+notice.Size = UDim2.fromOffset(520, 30)
+notice.TextColor3 = Color3.fromRGB(255, 225, 140)
+notice.Text = "Round in progress: you'll join the next one"
+notice.Visible = false
+
 local held = label("Held", gui)
 held.AnchorPoint = Vector2.new(0, 0)
 held.Position = UDim2.fromOffset(16, 8)
@@ -145,6 +153,7 @@ RunService.RenderStepped:Connect(function()
 	else
 		status.Text = ""
 	end
+	notice.Visible = state == "Play" and player:GetAttribute("InRound") ~= true
 end)
 
 local function blobsValue(target: Player): IntValue?

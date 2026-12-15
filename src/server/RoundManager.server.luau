@@ -22,8 +22,18 @@ local function enoughPlayers(): boolean
 	return #Players:GetPlayers() >= cfg.MinPlayers
 end
 
+local function roundPlayers(): { Player }
+	local list = {}
+	for _, player in Players:GetPlayers() do
+		if PlayerData.isInRound(player) then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
 local function placePlayers()
-	local players = Players:GetPlayers()
+	local players = roundPlayers()
 	for i, player in players do
 		local character = player.Character
 		if character then
@@ -38,7 +48,7 @@ end
 
 local function standings(): { { name: string, score: number, place: number } }
 	local list = {}
-	for _, player in Players:GetPlayers() do
+	for _, player in roundPlayers() do
 		table.insert(list, { name = player.DisplayName, score = PlayerData.getBlobs(player), place = 0 })
 	end
 	table.sort(list, function(a, b)
@@ -84,6 +94,7 @@ end
 local function play()
 	for _, player in Players:GetPlayers() do
 		PlayerData.reset(player)
+		PlayerData.setInRound(player, true)
 	end
 	workspace:SetAttribute("Results", "")
 	placePlayers()
@@ -100,7 +111,7 @@ local function play()
 		if not releasing and BlobAI.count() == 0 then
 			break
 		end
-		if #Players:GetPlayers() == 0 then
+		if #roundPlayers() == 0 then
 			break
 		end
 		task.wait(0.1)
@@ -109,6 +120,9 @@ end
 
 local function results()
 	workspace:SetAttribute("Results", HttpService:JSONEncode(standings()))
+	for _, player in Players:GetPlayers() do
+		PlayerData.setInRound(player, false)
+	end
 	BlobAI.clear()
 	setState("Results", cfg.ResultsTime)
 	task.wait(cfg.ResultsTime)

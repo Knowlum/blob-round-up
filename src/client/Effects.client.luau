@@ -136,3 +136,30 @@ resultEvent.OnClientEvent:Connect(function(player: Player, result: string, posit
 		end
 	end
 end)
+
+local RunService = game:GetService("RunService")
+
+local faded: { [Model]: number } = {}
+
+RunService.RenderStepped:Connect(function()
+	local playing = workspace:GetAttribute("RoundState") == "Play"
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		if character then
+			local target = if playing and player:GetAttribute("InRound") ~= true then 0.6 else 0
+			if (faded[character] or 0) ~= target then
+				faded[character] = target
+				for _, item in character:GetDescendants() do
+					if item:IsA("BasePart") or item:IsA("Decal") then
+						item.LocalTransparencyModifier = target
+					end
+				end
+			end
+		end
+	end
+	for character in faded do
+		if not character.Parent then
+			faded[character] = nil
+		end
+	end
+end)
