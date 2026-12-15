@@ -1,4 +1,5 @@
 --!strict
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,6 +16,15 @@ type Offset = {
 local swing = Config.Swing
 local overhead = Config.Overhead
 local overheadJoints = { LeftShoulder = true, RightShoulder = true }
+local stun = Config.Stun
+local stunTime = Config.Bonk.StunTime
+local managed: { [string]: boolean } = {}
+for name in swing.PoseDeg do
+	managed[name] = true
+end
+for name in stun.PoseDeg do
+	managed[name] = true
+end
 
 local startedAt: { [Player]: number } = {}
 local pressedAt: { [Player]: number } = {}
@@ -135,26 +145,88 @@ local function overheadArm(t: number): Vector3
 	return overhead.ShoulderUp:Lerp(overhead.ShoulderFront, a)
 end
 
-local function apply(character: Model, t: number?, mode: string?)
-	local lift = if t and t > 0 then hopHeight(t) else 0
+local function stunProgress(subject: Instance): number?
+	if subject:GetAttribute("Stunned") ~= true then
+		return nil
+	end
+	local stunEnd = subject:GetAttribute("StunnedUntil")
+	if typeof(stunEnd) ~= "number" then
+		return nil
+	end
+	local u = 1 - (stunEnd - workspace:GetServerTimeNow()) / stunTime
+	if u >= 1 then
+		return nil
+	end
+	return math.max(0, u)
+end
+
+local function stunWeight(u: number): number
+	local ramp = stun.Ramp / stunTime
+	return smooth(math.min(1, u / ramp)) * smooth(math.min(1, (1 - u) / ramp))
+end
+
+local function rampArea(a: number): number
+	return a * a * a - a * a * a * a / 2
+end
+
+local function spinProgress(u: number): number
+	local ramp = stun.Ramp / stunTime
+	local total = 1 - ramp
+	local covered
+	if u < ramp then
+		covered = ramp * rampArea(u / ramp)
+	elseif u > 1 - ramp then
+		covered = total - ramp * rampArea((1 - u) / ramp)
+	else
+		covered = ramp / 2 + (u - ramp)
+	end
+	return covered / total
+end
+
+local function swingTarget(name: string, t: number?, mode: string?): (Vector3?, number)
+	if not t then
+		return nil, 0
+	end
+	if mode == "Bonk" and overheadJoints[name] then
+		local weight = if t <= 0 then 1 else smooth(math.min(1, (1 - t / swing.HopTime) / swing.PoseRamp))
+		return overheadArm(t), weight
+	end
+	if t <= 0 then
+		return nil, 0
+	end
+	return swing.PoseDeg[name], poseWeight(t)
+end
+
+local function apply(character: Model, t: number?, mode: string?, u: number?)
 	local root = findJoint(character, "Root") or findJoint(character, "RootJoint")
 	if root then
 		local frame = jointFrame(root)
-		setOffset(root, if lift > 0 and frame then CFrame.new(frame:VectorToObjectSpace(Vector3.new(0, lift, 0))) else nil)
+		local offset: CFrame? = nil
+		if frame and u then
+			local up = frame:VectorToObjectSpace(Vector3.yAxis)
+			local spin = 2 * math.pi * stun.SpinTurns * spinProgress(u)
+			offset = CFrame.fromAxisAngle(up, spin) * CFrame.Angles(math.rad(stun.LeanDeg) * stunWeight(u), 0, 0)
+		elseif frame and t and t > 0 then
+			offset = CFrame.new(frame:VectorToObjectSpace(Vector3.new(0, hopHeight(t), 0)))
+		end
+		setOffset(root, offset)
 	end
-	local weight = if t and t > 0 then poseWeight(t) else 0
-	local bonk = mode == "Bonk" and t ~= nil
-	for name, degrees in swing.PoseDeg do
+	for name in managed do
 		local joint = findJoint(character, name)
 		if joint then
-			local jointWeight = weight
-			local target = degrees
-			if bonk and overheadJoints[name] and t then
-				target = overheadArm(t)
-				jointWeight = if t <= 0 then 1 else smooth(math.min(1, (1 - t / swing.HopTime) / swing.PoseRamp))
+			local target: Vector3?
+			local weight: number
+			if u then
+				target, weight = stun.PoseDeg[name], stunWeight(u)
+			else
+				target, weight = swingTarget(name, t, mode)
 			end
-			local angles = target * (math.pi / 180 * jointWeight)
-			setOffset(joint, if jointWeight > 0 then CFrame.Angles(angles.X, angles.Y, angles.Z) else nil)
+			if target and weight > 0 then
+				local angles = target * (math.pi / 180 * weight)
+				setOffset(joint, CFrame.Angles(angles.X, angles.Y, angles.Z))
+			else
+				setOffset(joint, nil)
+			end
 		end
 	end
 end
@@ -164,7 +236,12 @@ RunService.PreSimulation:Connect(function()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		if character then
-			apply(character, elapsed(player, now), modes[player])
+			apply(character, elapsed(player, now), modes[player], stunProgress(player))
+		end
+	end
+	for _, dummy in CollectionService:GetTagged("BonkDummy") do
+		if dummy:IsA("Model") then
+			apply(dummy, nil, nil, stunProgress(dummy))
 		end
 	end
 	for joint in offsets do

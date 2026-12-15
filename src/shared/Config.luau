@@ -57,12 +57,23 @@ Config.Swing = {
 }
 
 Config.Overhead = {
+	WindUpTime = 0.15,
 	StartPitchDeg = 180,
-	EndPitchDeg = -25,
+	EndPitchDeg = -14,
 	PivotUpStart = 1.9,
 	PivotUpEnd = 0.3,
 	ShoulderUp = Vector3.new(170, 0, 0),
 	ShoulderFront = Vector3.new(80, 0, 0),
+}
+
+Config.Mace = {
+	HandleLength = 5,
+	HandleThickness = 0.7,
+	HeadLength = 3.8,
+	HeadDiameter = 2.6,
+	EndScale = 0.15,
+	HandleColor = Color3.fromRGB(255, 205, 40),
+	HeadColor = Color3.fromRGB(215, 35, 35),
 }
 
 Config.Spoon = {
@@ -95,6 +106,25 @@ Config.Bonk = {
 	BlobsDropped = 2,
 	ShakeTime = 0.3,
 	ShakeStrength = 0.6,
+}
+
+Config.Stun = {
+	SpinTurns = 3,
+	Ramp = 0.15,
+	LeanDeg = 14,
+	PoseDeg = {
+		RightHip = Vector3.new(80, 0, 0),
+		RightKnee = Vector3.new(-85, 0, 0),
+		LeftShoulder = Vector3.new(0, 0, -45),
+		RightShoulder = Vector3.new(0, 0, 45),
+		Waist = Vector3.new(8, 0, 0),
+		Neck = Vector3.new(15, 0, 0),
+	},
+	StarCount = 3,
+	StarRadius = 1.4,
+	StarHeight = 1.7,
+	StarTurnsPerSecond = 1.3,
+	StarSize = 1.1,
 }
 
 Config.Blob = {

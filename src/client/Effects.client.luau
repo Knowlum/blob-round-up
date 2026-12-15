@@ -3,6 +3,7 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
@@ -75,6 +76,9 @@ local function impact(position: Vector3)
 	Debris:AddItem(part, 0.4)
 end
 
+local orbits: { [Folder]: { BillboardGui } } = {}
+local stunLook = Config.Stun
+
 local function setStars(player: Instance)
 	local character = if player:IsA("Player") then player.Character else player
 	local head = character and character:FindFirstChild("Head")
@@ -92,24 +96,42 @@ local function setStars(player: Instance)
 	if existing then
 		return
 	end
-	local billboard = Instance.new("BillboardGui")
-	billboard.Name = "StunStars"
-	billboard.Size = UDim2.fromOffset(90, 34)
-	billboard.StudsOffset = Vector3.new(0, 2.5, 0)
-	billboard.AlwaysOnTop = true
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Text = "★ ★ ★"
-	label.TextScaled = true
-	label.TextColor3 = Color3.fromRGB(255, 225, 60)
-	label.TextStrokeTransparency = 0.3
-	label.Parent = billboard
-	billboard.Parent = head
-	TweenService:Create(billboard, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-		StudsOffset = Vector3.new(0, 3, 0),
-	}):Play()
+	local folder = Instance.new("Folder")
+	folder.Name = "StunStars"
+	local boards = {}
+	for _ = 1, stunLook.StarCount do
+		local billboard = Instance.new("BillboardGui")
+		billboard.Size = UDim2.fromScale(stunLook.StarSize, stunLook.StarSize)
+		billboard.LightInfluence = 0
+		billboard.Adornee = head :: BasePart
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 1
+		label.Text = "★"
+		label.TextScaled = true
+		label.TextColor3 = Color3.fromRGB(255, 225, 60)
+		label.TextStrokeTransparency = 0.3
+		label.Parent = billboard
+		billboard.Parent = folder
+		table.insert(boards, billboard)
+	end
+	folder.Parent = head
+	orbits[folder] = boards
 end
+
+RunService.RenderStepped:Connect(function()
+	local angle = os.clock() * stunLook.StarTurnsPerSecond * 2 * math.pi
+	for folder, boards in orbits do
+		if not folder.Parent then
+			orbits[folder] = nil
+			continue
+		end
+		for i, billboard in boards do
+			local a = angle + (i - 1) * 2 * math.pi / #boards
+			billboard.StudsOffsetWorldSpace = Vector3.new(math.cos(a) * stunLook.StarRadius, stunLook.StarHeight, math.sin(a) * stunLook.StarRadius)
+		end
+	end
+end)
 
 local function watchPlayer(player: Player)
 	player:GetAttributeChangedSignal("Stunned"):Connect(function()
@@ -160,7 +182,6 @@ resultEvent.OnClientEvent:Connect(function(player: Player, result: string, posit
 	end)
 end)
 
-local RunService = game:GetService("RunService")
 
 local faded: { [Model]: number } = {}
 

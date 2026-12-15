@@ -15,6 +15,7 @@ local resultEvent = remotes:WaitForChild("SwingResult") :: RemoteEvent
 local blobs = workspace:WaitForChild("Blobs")
 
 local minInterval = Config.Swing.Cooldown - Config.Swing.ServerCooldownGrace
+local bonkLandTime = Config.Overhead.WindUpTime + Config.Swing.SweepTime
 local lastSwing: { [Player]: number } = {}
 
 local function inSwing(root: BasePart, target: Vector3, margin: number): (boolean, number)
@@ -104,29 +105,34 @@ local function canSwing(player: Player): boolean
 	return workspace:GetAttribute("RoundState") == "Play" and PlayerData.isInRound(player) and not PlayerData.isStunned(player)
 end
 
-local function resolve(player: Player): boolean
+local function tryCatch(player: Player): boolean
 	local root = rootOf(player)
 	if not root or not canSwing(player) then
 		return true
 	end
-
 	local blob = findBlob(root)
-	if blob then
-		local position = blob.Position
-		blob:Destroy()
-		PlayerData.addBlobs(player, 1)
-		resultEvent:FireAllClients(player, "Catch", position)
-		return true
+	if not blob then
+		return false
 	end
+	local position = blob.Position
+	blob:Destroy()
+	PlayerData.addBlobs(player, 1)
+	resultEvent:FireAllClients(player, "Catch", position)
+	return true
+end
 
+local function tryBonk(player: Player): boolean
+	local root = rootOf(player)
+	if not root or not canSwing(player) then
+		return false
+	end
 	local target, targetRoot = findTarget(player, root)
-	if target and targetRoot then
-		bonk(target, targetRoot)
-		resultEvent:FireAllClients(player, "Bonk", targetRoot.Position, target)
-		return true
+	if not target or not targetRoot then
+		return false
 	end
-
-	return false
+	bonk(target, targetRoot)
+	resultEvent:FireAllClients(player, "Bonk", targetRoot.Position, target)
+	return true
 end
 
 swingEvent.OnServerEvent:Connect(function(player: Player, mode: any)
@@ -145,13 +151,23 @@ swingEvent.OnServerEvent:Connect(function(player: Player, mode: any)
 	lastSwing[player] = now
 	resultEvent:FireAllClients(player, "Start", root.Position, if mode == "Bonk" then "Bonk" else "Catch")
 
-	local deadline = now + Config.Swing.CheckTime
-	while not resolve(player) do
-		if os.clock() >= deadline then
-			resultEvent:FireAllClients(player, "Miss", root.Position)
+	local catchDeadline = now + Config.Swing.CheckTime
+	while true do
+		if tryCatch(player) then
 			return
 		end
+		if os.clock() >= catchDeadline then
+			break
+		end
 		RunService.Heartbeat:Wait()
+	end
+
+	local landsAt = now + bonkLandTime
+	while os.clock() < landsAt do
+		RunService.Heartbeat:Wait()
+	end
+	if not tryBonk(player) then
+		resultEvent:FireAllClients(player, "Miss", root.Position)
 	end
 end)
 

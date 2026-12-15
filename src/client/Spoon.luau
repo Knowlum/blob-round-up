@@ -10,8 +10,13 @@ local Spoon = {}
 
 type Visual = {
 	model: Model,
+	spoon: Model,
 	handle: Part,
 	bowl: Part,
+	mace: Model,
+	maceHandle: Part,
+	maceHead: Part,
+	parts: { BasePart },
 }
 
 local swing = Config.Swing
@@ -31,7 +36,12 @@ local folder = Instance.new("Folder")
 folder.Name = "Spoons"
 folder.Parent = workspace
 
+local mace = Config.Mace
 local overhead = Config.Overhead
+local bonkSweepStart = overhead.WindUpTime
+local bonkSweepEnd = bonkSweepStart + swing.SweepTime
+local bonkShrinkStart = bonkSweepEnd + swing.HoldTime
+local bonkLength = bonkShrinkStart + swing.ShrinkTime
 local overheadStart = math.rad(overhead.StartPitchDeg)
 local overheadEnd = math.rad(overhead.EndPitchDeg)
 
@@ -52,22 +62,70 @@ local function spoonPart(name: string): Part
 	return part
 end
 
+local function macePart(name: string, color: Color3, shape: Enum.PartType): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Material = Enum.Material.SmoothPlastic
+	part.Color = color
+	part.Shape = shape
+	return part
+end
+
 local function newVisual(player: Player): Visual
 	local model = Instance.new("Model")
 	model.Name = player.Name
 
+	local spoon = Instance.new("Model")
+	spoon.Name = "Spoon"
 	local handle = spoonPart("Handle")
 	handle.Shape = Enum.PartType.Cylinder
-	handle.Parent = model
-
+	handle.Parent = spoon
 	local bowl = spoonPart("Bowl")
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.Sphere
 	mesh.Parent = bowl
-	bowl.Parent = model
+	bowl.Parent = spoon
+	spoon.Parent = model
+
+	local maceModel = Instance.new("Model")
+	maceModel.Name = "Mace"
+	local maceHandle = macePart("Handle", mace.HandleColor, Enum.PartType.Cylinder)
+	maceHandle.Parent = maceModel
+	local maceHead = macePart("Head", mace.HeadColor, Enum.PartType.Cylinder)
+	maceHead.Parent = maceModel
+	local parts: { BasePart } = { handle, bowl, maceHandle, maceHead }
 
 	model.Parent = folder
-	return { model = model, handle = handle, bowl = bowl }
+	return {
+		model = model,
+		spoon = spoon,
+		handle = handle,
+		bowl = bowl,
+		mace = maceModel,
+		maceHandle = maceHandle,
+		maceHead = maceHead,
+		parts = parts,
+	}
+end
+
+local function show(visual: Visual, which: string)
+	visual.spoon.Parent = if which == "spoon" then visual.model else nil
+	visual.mace.Parent = if which == "mace" then visual.model else nil
+end
+
+local function placeMace(visual: Visual, grip: CFrame, scale: number)
+	local handleLength = mace.HandleLength * scale
+	local thickness = mace.HandleThickness * scale
+	local diameter = mace.HeadDiameter * scale
+	visual.maceHandle.Size = Vector3.new(handleLength, thickness, thickness)
+	visual.maceHandle.CFrame = grip * CFrame.new(0, 0, -handleLength / 2) * handleTurn
+	local headLength = mace.HeadLength * scale
+	visual.maceHead.Size = Vector3.new(headLength, diameter, diameter)
+	visual.maceHead.CFrame = grip * CFrame.new(0, 0, -(handleLength + diameter * 0.45)) * CFrame.Angles(0, 0, math.rad(90))
 end
 
 local function place(visual: Visual, grip: CFrame, scale: number)
@@ -127,7 +185,7 @@ local function elapsed(player: Player, now: number): number?
 		return nil
 	end
 	local t = now - started
-	if t >= swingLength then
+	if t >= (if modes[player] == "Bonk" then bonkLength else swingLength) then
 		return nil
 	end
 	return t
@@ -156,7 +214,7 @@ function Spoon.play(player: Player, mode: string?)
 	local chosen = mode or "Catch"
 	startedAt[player] = os.clock()
 	modes[player] = chosen
-	Pose.play(player, sweepStart, chosen)
+	Pose.play(player, if chosen == "Bonk" then bonkSweepStart else sweepStart, chosen)
 	if player == Players.LocalPlayer then
 		slowDown(player)
 	end
@@ -167,7 +225,7 @@ function Spoon.midSweepDelay(player: Player): number
 	if not started then
 		return 0
 	end
-	return math.max(0, started + midSweep - os.clock())
+	return math.max(0, started + (if modes[player] == "Bonk" then bonkSweepEnd else midSweep) - os.clock())
 end
 
 function Spoon.hitDelay(player: Player): number
@@ -175,7 +233,7 @@ function Spoon.hitDelay(player: Player): number
 	if not started then
 		return 0
 	end
-	return math.max(0, started + sweepEnd - os.clock())
+	return math.max(0, started + bonkSweepEnd - os.clock())
 end
 
 local function update(player: Player, now: number)
@@ -198,37 +256,43 @@ local function update(player: Player, now: number)
 	local t = elapsed(player, now)
 	if not t then
 		startedAt[player] = nil
+		show(visual, "spoon")
 		place(visual, rest, look.RestScale)
 	else
 		local lift = Pose.lift(player)
 		if modes[player] == "Bonk" then
+			show(visual, "mace")
+			if t < bonkSweepStart then
+				placeMace(visual, overheadGrip(root, 0, lift), 1)
+			elseif t < bonkSweepEnd then
+				placeMace(visual, overheadGrip(root, snap((t - bonkSweepStart) / swing.SweepTime), lift), 1)
+			elseif t < bonkShrinkStart then
+				placeMace(visual, overheadGrip(root, 1, lift), 1)
+			else
+				local a = (t - bonkShrinkStart) / swing.ShrinkTime
+				placeMace(visual, overheadGrip(root, 1, lift):Lerp(rest, a * a * a), lerp(1, mace.EndScale, snap(a)))
+			end
+		else
+			show(visual, "spoon")
 			if t < sweepStart then
-				place(visual, overheadGrip(root, 0, lift), 1)
+				place(visual, arcGrip(root, startAngle, lift), 1)
 			elseif t < sweepEnd then
-				place(visual, overheadGrip(root, snap((t - sweepStart) / swing.SweepTime), lift), 1)
+				local a = snap((t - sweepStart) / swing.SweepTime)
+				place(visual, arcGrip(root, lerp(startAngle, endAngle, a), lift), 1)
 			elseif t < shrinkStart then
-				place(visual, overheadGrip(root, 1, lift), 1)
+				place(visual, arcGrip(root, endAngle, lift), 1)
 			else
 				local a = (t - shrinkStart) / swing.ShrinkTime
-				place(visual, overheadGrip(root, 1, lift):Lerp(rest, a * a * a), lerp(1, look.RestScale, snap(a)))
+				place(visual, arcGrip(root, endAngle, lift):Lerp(rest, a * a * a), lerp(1, look.RestScale, snap(a)))
 			end
-		elseif t < sweepStart then
-			place(visual, arcGrip(root, startAngle, lift), 1)
-		elseif t < sweepEnd then
-			local a = snap((t - sweepStart) / swing.SweepTime)
-			place(visual, arcGrip(root, lerp(startAngle, endAngle, a), lift), 1)
-		elseif t < shrinkStart then
-			place(visual, arcGrip(root, endAngle, lift), 1)
-		else
-			local a = (t - shrinkStart) / swing.ShrinkTime
-			place(visual, arcGrip(root, endAngle, lift):Lerp(rest, a * a * a), lerp(1, look.RestScale, snap(a)))
 		end
 	end
 
 	local head = character:FindFirstChild("Head")
 	local fade = if head and head:IsA("BasePart") then head.LocalTransparencyModifier else 0
-	visual.handle.LocalTransparencyModifier = fade
-	visual.bowl.LocalTransparencyModifier = fade
+	for _, part in visual.parts do
+		part.LocalTransparencyModifier = fade
+	end
 end
 
 RunService.RenderStepped:Connect(function()
