@@ -122,9 +122,32 @@ Config.Blob = {
 	},
 }
 
+Config.RoundFX = {
+	WarningTime = 3,
+	BorderMaxOpacity = 0.65,
+	BorderThickness = 0.14,
+	ParticleRateStart = 12,
+	ParticleRateEnd = 140,
+	ParticleSpeedStart = 6,
+	ParticleSpeedEnd = 26,
+	ParticleSize = 0.45,
+	ParticleMax = 260,
+	FlashTime = 0.35,
+	EndTextDelay = 0.7,
+	EndTextShrink = 0.35,
+	EndTextHold = 0.7,
+	EndTextFade = 0.25,
+	ReadyTime = 2.5,
+	LetterTime = 1,
+	LetterPop = 0.3,
+	GoHold = 0.6,
+	TextColor = Color3.fromRGB(255, 200, 60),
+	ResultsDelay = 2.1,
+}
+
 Config.Round = {
 	MinPlayers = 1,
-	LobbyCountdown = 5,
+	LobbyCountdown = 6.5,
 	RoundsPerMatch = 3,
 	PlayTime = 90,
 	ResultsTime = 8,

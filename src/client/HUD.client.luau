@@ -4,6 +4,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"))
+
 local player = Players.LocalPlayer
 local font = Enum.Font.FredokaOne
 
@@ -73,7 +75,7 @@ panelLayout.Parent = panel
 
 local title = label("Title", panel)
 title.Size = UDim2.new(1, 0, 0, 44)
-title.Text = "Final standings"
+title.Text = "Winners"
 title.LayoutOrder = 0
 
 gui.Parent = player:WaitForChild("PlayerGui")
@@ -126,11 +128,18 @@ local function showResults()
 	end
 end
 
+local resultsShownAt = 0
+
 local function updateState()
 	local state = workspace:GetAttribute("RoundState")
-	panel.Visible = state == "Results"
 	if state == "Results" then
 		showResults()
+		if not panel.Visible and resultsShownAt == 0 then
+			resultsShownAt = os.clock() + Config.RoundFX.ResultsDelay
+		end
+	else
+		resultsShownAt = 0
+		panel.Visible = false
 	end
 end
 
@@ -150,7 +159,7 @@ RunService.RenderStepped:Connect(function()
 		local roundText = if typeof(round) == "number" and typeof(rounds) == "number"
 			then string.format("Round %d of %d", round, rounds)
 			else "Round"
-		status.Text = if left then roundText .. " starts in " .. left else "Waiting for players"
+		status.Text = if left then roundText else "Waiting for players"
 	elseif state == "Play" then
 		status.Text = if left then string.format("%d:%02d", left // 60, left % 60) else ""
 	elseif state == "Results" then
@@ -159,6 +168,10 @@ RunService.RenderStepped:Connect(function()
 		status.Text = ""
 	end
 	notice.Visible = state == "Play" and player:GetAttribute("InRound") ~= true
+	if resultsShownAt > 0 and os.clock() >= resultsShownAt then
+		resultsShownAt = 0
+		panel.Visible = state == "Results"
+	end
 end)
 
 local function blobsValue(target: Player): IntValue?
