@@ -175,7 +175,7 @@ local function overheadGrip(root: BasePart, a: number, lift: number): CFrame
 	end
 	local base = CFrame.lookAt(root.Position, root.Position + flat.Unit)
 	return base
-		* CFrame.new(0, lerp(overhead.PivotUpStart, overhead.PivotUpEnd, a) + lift, -look.PivotForward)
+		* CFrame.new(0, lerp(overhead.PivotUpStart, overhead.PivotUpEnd, a) + lift, -lerp(overhead.PivotForwardStart, look.PivotForward, a))
 		* CFrame.Angles(lerp(overheadStart, overheadEnd, a), 0, 0)
 end
 

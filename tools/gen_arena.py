@@ -108,7 +108,7 @@ def build():
             "CFrame": cframe([0, 0.1, 10]),
             "Color": SPAWN,
             "Material": "SmoothPlastic",
-            "Transparency": 0.6,
+            "Transparency": 1,
             "TopSurface": "Smooth",
             "BottomSurface": "Smooth",
             "Neutral": True,

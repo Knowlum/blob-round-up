@@ -1,5 +1,4 @@
 --!strict
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -23,6 +22,9 @@ for name in swing.PoseDeg do
 	managed[name] = true
 end
 for name in stun.PoseDeg do
+	managed[name] = true
+end
+for name in overhead.WindUpPoseDeg do
 	managed[name] = true
 end
 
@@ -76,9 +78,26 @@ function Pose.play(player: Player, delay: number?, mode: string?)
 	modes[player] = mode or "Catch"
 end
 
+local function windUpWeight(t: number): number
+	if t <= 0 then
+		return 1
+	end
+	return 1 - smooth(math.min(1, t / overhead.WindUpBlend))
+end
+
+local function liftAt(t: number?, mode: string?): number
+	if not t then
+		return 0
+	end
+	local hop = if t > 0 then hopHeight(t) else 0
+	if mode == "Bonk" then
+		return math.max(hop, overhead.WindUpLift * windUpWeight(t))
+	end
+	return hop
+end
+
 function Pose.lift(player: Player): number
-	local t = elapsed(player, os.clock())
-	return if t and t > 0 then hopHeight(t) else 0
+	return liftAt(elapsed(player, os.clock()), modes[player])
 end
 
 local function findJoint(character: Model, name: string): Instance?
@@ -176,6 +195,18 @@ local function swingTarget(name: string, t: number?, mode: string?): (Vector3?, 
 		local weight = if t <= 0 then 1 else smooth(math.min(1, (1 - t / swing.HopTime) / swing.PoseRamp))
 		return overheadArm(t), weight
 	end
+	if mode == "Bonk" then
+		local windUp = overhead.WindUpPoseDeg[name]
+		local swung = if t > 0 then swing.PoseDeg[name] else nil
+		local total = Vector3.zero
+		if windUp then
+			total += windUp * windUpWeight(t)
+		end
+		if swung then
+			total += swung * poseWeight(t)
+		end
+		return if total.Magnitude > 0 then total else nil, 1
+	end
 	if t <= 0 then
 		return nil, 0
 	end
@@ -191,8 +222,11 @@ local function apply(character: Model, t: number?, mode: string?, u: number?)
 			local up = frame:VectorToObjectSpace(Vector3.yAxis)
 			local spin = 2 * math.pi * stun.SpinTurns * spinProgress(u)
 			offset = CFrame.fromAxisAngle(up, spin) * CFrame.Angles(math.rad(stun.LeanDeg) * stunWeight(u), 0, 0)
-		elseif frame and t and t > 0 then
-			offset = CFrame.new(frame:VectorToObjectSpace(Vector3.new(0, hopHeight(t), 0)))
+		elseif frame and t then
+			local lift = liftAt(t, mode)
+			if lift > 0 then
+				offset = CFrame.new(frame:VectorToObjectSpace(Vector3.new(0, lift, 0)))
+			end
 		end
 		setOffset(root, offset)
 	end
@@ -222,11 +256,6 @@ RunService.PreSimulation:Connect(function()
 		local character = player.Character
 		if character then
 			apply(character, elapsed(player, now), modes[player], stunProgress(player))
-		end
-	end
-	for _, dummy in CollectionService:GetTagged("BonkDummy") do
-		if dummy:IsA("Model") then
-			apply(dummy, nil, nil, stunProgress(dummy))
 		end
 	end
 	for joint in offsets do

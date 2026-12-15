@@ -62,8 +62,17 @@ Config.Overhead = {
 	StartPitchDeg = 180,
 	EndPitchDeg = -14,
 	PivotUpStart = 1.9,
+	PivotForwardStart = -1.1,
 	PivotUpEnd = 0.3,
-	ShoulderUp = Vector3.new(170, 0, 0),
+	ShoulderUp = Vector3.new(195, 0, 0),
+	WindUpLift = 0.7,
+	WindUpBlend = 0.08,
+	WindUpPoseDeg = {
+		LeftHip = Vector3.new(-15, 0, -8),
+		RightHip = Vector3.new(-15, 0, 8),
+		Waist = Vector3.new(12, 0, 0),
+		Neck = Vector3.new(10, 0, 0),
+	},
 	ShoulderFront = Vector3.new(80, 0, 0),
 }
 

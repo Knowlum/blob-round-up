@@ -9,20 +9,24 @@ A short multiplayer party game for Roblox. Up to 5 players share a round arena, 
 | Move | WASD or arrow keys | Thumbstick | Left stick |
 | Swing | Space or left click | On-screen Swing button | X |
 
-- **Catch:** swing while facing a blob within reach to scoop it up.
-- **Bonk:** swing while facing another player to stun them for 1.5 s; they drop up to 2 blobs, which run off again.
-- **Fair play:** a short cooldown between swings, 3 s of immunity after a stun, and if a blob and a player are both in front of you, the catch wins.
-- **Score:** the blobs you hold when the round ends. Equal scores share a place.
+- **Catch:** swing your spoon at a blob in front of you (7 studs ahead, 6 wide) to scoop it up.
+- **Bonk:** with a rival in front of you and no blob, the spoon becomes a giant mallet and comes down overhead. If they are still there when it lands, they spin in a daze for 1.5 s and drop up to 2 blobs, which run off again. Watch for the raised mallet and step away.
+- **Doors:** blobs pour out of three double doors. Anyone standing in front of a door when it swings open is shoved back and stunned.
+- **Fair play:** a short cooldown between swings, 3 s of blinking immunity after a stun, and if a blob and a player are both in front of you, the catch wins.
+- **Score:** a match is 3 rounds; the blobs you hold at the end of each round add up. The best total takes the Winners board. Equal scores share a place.
 
-A round is a 10 s lobby countdown, 90 s of play (or until the last free blob is caught) and an 8 s results screen.
+Each round starts with a short "Round N Get Ready!" countdown and lasts 90 s, or until the last free blob is caught. The screen border pulses during the last 3 seconds.
 
 ## How it works
 
-The server owns every rule. A client only says "I swung"; the server checks the cooldown, the stun, the round state, reach and facing, then decides between catch, bonk and miss and broadcasts the result for the effects.
+The server owns every rule. A client only says "I swung"; the server checks the cooldown, the stun, the round state and the swing area, then decides between catch, bonk and miss and broadcasts the result for the effects.
 
+- **Swings** check the area every frame for a short window instead of once, so a blob entering the spoon's path during the swing is still caught despite network delay. A bonk is decided at the moment the mallet lands, which gives the target a chance to dodge.
+- **Animations start on the press.** The client runs the same area check as the server (`SwingArea`) to guess catch or bonk and plays that swing at once; the server relays the guess so everyone sees the same swing, but decides the result on its own.
+- **Poses are procedural:** the hop, the swing and stun poses and the stun spin are joint offsets written each frame, no animation assets.
 - **Blobs** are moved by the server: they wander, hop in fright when a player comes close, flee from the nearest player while turning off walls, and calm down when left alone. They steer around walls and props with spherecasts, so corners can trap them.
 - **Input** uses the Input Action System: one `PlayContext` with `Move` and `Swing` actions and bindings for keyboard, gamepad and touch.
-- **Shared state** lives in attributes: the round state, its end time and the results on `Workspace`; stun and immunity times on each `Player`. Held blobs are `leaderstats`.
+- **Shared state** lives in attributes: the round state, round number, end time and results on `Workspace`; stun and immunity times and the match total on each `Player`. Held blobs are `leaderstats`.
 - **The camera** is fixed above the arena like a party-game board.
 
 ## Project layout
@@ -30,15 +34,23 @@ The server owns every rule. A client only says "I swung"; the server checks the 
 ```
 default.project.json            Rojo project
 src/shared/Config.luau          every tuning number
-src/server/RoundManager         lobby, timer, end conditions, results
+src/shared/SwingArea            the swing area test, shared by server and client
+src/server/RoundManager         matches of 3 rounds, lobby, timer, end conditions, results
 src/server/SwingService         validates swings, decides catch or bonk
 src/server/BlobAI               wander, scare, flee and release for every blob
+src/server/Doors                opens the doors, pushes and stuns players in the way
 src/server/PlayerData           held blobs, stun state, leaderboard
 src/server/PlayerSetup          walk speed and no jumping
-src/client/Input                move and swing actions, mobile button
+src/client/Input                move and swing actions, mobile button, swing guess
+src/client/Spoon                the spoon and mallet drawn for every player
+src/client/Pose                 hop, swing, wind-up and stun poses
+src/client/Turning              faster turning toward the move direction
+src/client/Doors                door animation and the push
 src/client/Camera               fixed overhead camera
 src/client/HUD                  timer, counters, results screen
-src/client/Effects              swing, catch and bonk feedback
+src/client/RoundFX              round-end and get-ready sequence
+src/client/Effects              swing, catch and bonk feedback, stun stars, immunity blink
+src/client/Help                 how-to-play card
 src/workspace/Arena.model.json  arena, generated by tools/gen_arena.py
 ```
 

@@ -1777,7 +1777,7 @@
           1.0
         ],
         "Material": "SmoothPlastic",
-        "Transparency": 0.6,
+        "Transparency": 1,
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth",
         "Neutral": true,
