@@ -21,9 +21,10 @@ type Hop = {
 
 local swing = Config.Swing
 local look = Config.Spoon
-local midSweep = swing.GrowTime + swing.SweepTime / 2
-local swingLength = swing.GrowTime + swing.SweepTime + swing.ShrinkTime
-local halfAngle = math.rad(swing.ConeHalfAngle)
+local startAngle = -math.rad(swing.SweepStartDeg)
+local endAngle = math.rad(swing.SweepEndDeg)
+local midSweep = swing.SweepTime * (1 - (1 - swing.SweepStartDeg / (swing.SweepStartDeg + swing.SweepEndDeg)) ^ (1 / 3))
+local swingLength = swing.SweepTime + swing.ShrinkTime
 local pitch = math.rad(look.PitchDeg)
 local restTilt = CFrame.Angles(math.rad(look.RestTiltDeg), 0, 0)
 local handleTurn = CFrame.Angles(0, math.rad(90), 0)
@@ -90,12 +91,16 @@ local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
 end
 
+local function snap(x: number): number
+	return 1 - (1 - x) ^ 3
+end
+
 local function lerp(a: number, b: number, x: number): number
 	return a + (b - a) * x
 end
 
 local function hopHeight(t: number): number
-	local u = (t - (midSweep - swing.HopTime / 2)) / swing.HopTime
+	local u = t / swing.HopTime
 	if u <= 0 or u >= 1 then
 		return 0
 	end
@@ -184,15 +189,13 @@ local function update(player: Player, now: number)
 		place(visual, rest, look.RestScale)
 	else
 		local lift = hopHeight(t)
-		if t < swing.GrowTime then
-			local a = smooth(t / swing.GrowTime)
-			place(visual, rest:Lerp(arcGrip(root, -halfAngle, lift), a), lerp(look.RestScale, 1, a))
-		elseif t < swing.GrowTime + swing.SweepTime then
-			local a = smooth((t - swing.GrowTime) / swing.SweepTime)
-			place(visual, arcGrip(root, lerp(-halfAngle, halfAngle, a), lift), 1)
+		if t < swing.SweepTime then
+			local grow = snap(math.min(1, t / swing.GrowTime))
+			local a = snap(t / swing.SweepTime)
+			place(visual, arcGrip(root, lerp(startAngle, endAngle, a), lift), lerp(look.RestScale, 1, grow))
 		else
-			local a = smooth((t - swing.GrowTime - swing.SweepTime) / swing.ShrinkTime)
-			place(visual, arcGrip(root, halfAngle, lift):Lerp(rest, a), lerp(1, look.RestScale, a))
+			local a = (t - swing.SweepTime) / swing.ShrinkTime
+			place(visual, arcGrip(root, endAngle, lift):Lerp(rest, a * a * a), lerp(1, look.RestScale, snap(a)))
 		end
 	end
 
