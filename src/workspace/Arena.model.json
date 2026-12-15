@@ -145,52 +145,6 @@
           }
         },
         {
-          "name": "Wall02",
-          "className": "Part",
-          "properties": {
-            "Anchored": true,
-            "Size": [
-              8.5537,
-              6,
-              2
-            ],
-            "CFrame": {
-              "CFrame": {
-                "position": [
-                  26.8468,
-                  3.0,
-                  15.5
-                ],
-                "orientation": [
-                  [
-                    -0.5,
-                    0,
-                    -0.866
-                  ],
-                  [
-                    0,
-                    1,
-                    0
-                  ],
-                  [
-                    0.866,
-                    0,
-                    -0.5
-                  ]
-                ]
-              }
-            },
-            "Color": [
-              0.55,
-              0.57,
-              0.62
-            ],
-            "Material": "SmoothPlastic",
-            "TopSurface": "Smooth",
-            "BottomSurface": "Smooth"
-          }
-        },
-        {
           "name": "Wall03",
           "className": "Part",
           "properties": {
@@ -498,52 +452,6 @@
                     -0.7071,
                     0,
                     -0.7071
-                  ]
-                ]
-              }
-            },
-            "Color": [
-              0.55,
-              0.57,
-              0.62
-            ],
-            "Material": "SmoothPlastic",
-            "TopSurface": "Smooth",
-            "BottomSurface": "Smooth"
-          }
-        },
-        {
-          "name": "Wall10",
-          "className": "Part",
-          "properties": {
-            "Anchored": true,
-            "Size": [
-              8.5537,
-              6,
-              2
-            ],
-            "CFrame": {
-              "CFrame": {
-                "position": [
-                  -26.8468,
-                  3.0,
-                  15.5
-                ],
-                "orientation": [
-                  [
-                    -0.5,
-                    0,
-                    0.866
-                  ],
-                  [
-                    0,
-                    1,
-                    0
-                  ],
-                  [
-                    -0.866,
-                    0,
-                    -0.5
                   ]
                 ]
               }
@@ -1113,192 +1021,578 @@
       ]
     },
     {
-      "name": "CritterDoor",
+      "name": "Doors",
       "className": "Model",
       "children": [
         {
-          "name": "PostLeft",
-          "className": "Part",
-          "properties": {
-            "Anchored": true,
-            "Size": [
-              1.2,
-              8,
-              2.4
-            ],
-            "CFrame": {
-              "CFrame": {
-                "position": [
-                  -4.2768,
-                  4.0,
-                  -31.0
+          "name": "Door1",
+          "className": "Model",
+          "children": [
+            {
+              "name": "PostLeft",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1.2,
+                  8,
+                  2.4
                 ],
-                "orientation": [
-                  [
-                    1.0,
-                    0,
-                    0.0
-                  ],
-                  [
-                    0,
-                    1,
-                    0
-                  ],
-                  [
-                    -0.0,
-                    0,
-                    1.0
-                  ]
-                ]
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -4.2768,
+                      4.0,
+                      -31.0
+                    ],
+                    "orientation": [
+                      [
+                        1.0,
+                        0,
+                        0.0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.0,
+                        0,
+                        1.0
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
               }
             },
-            "Color": [
-              0.35,
-              0.36,
-              0.4
-            ],
-            "Material": "SmoothPlastic",
-            "TopSurface": "Smooth",
-            "BottomSurface": "Smooth"
-          }
+            {
+              "name": "PostRight",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1.2,
+                  8,
+                  2.4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      4.2768,
+                      4.0,
+                      -31.0
+                    ],
+                    "orientation": [
+                      [
+                        1.0,
+                        0,
+                        0.0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.0,
+                        0,
+                        1.0
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Lintel",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  9.7537,
+                  1.2,
+                  2.4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -0.0,
+                      7.4,
+                      -31.0
+                    ],
+                    "orientation": [
+                      [
+                        1.0,
+                        0,
+                        0.0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.0,
+                        0,
+                        1.0
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Panel",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  7.3537,
+                  6.8,
+                  1.0
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -0.0,
+                      3.4,
+                      -31.0
+                    ],
+                    "orientation": [
+                      [
+                        1.0,
+                        0,
+                        0.0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.0,
+                        0,
+                        1.0
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.95,
+                  0.55,
+                  0.2
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            }
+          ]
         },
         {
-          "name": "PostRight",
-          "className": "Part",
-          "properties": {
-            "Anchored": true,
-            "Size": [
-              1.2,
-              8,
-              2.4
-            ],
-            "CFrame": {
-              "CFrame": {
-                "position": [
-                  4.2768,
-                  4.0,
-                  -31.0
+          "name": "Door2",
+          "className": "Model",
+          "children": [
+            {
+              "name": "PostLeft",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1.2,
+                  8,
+                  2.4
                 ],
-                "orientation": [
-                  [
-                    1.0,
-                    0,
-                    0.0
-                  ],
-                  [
-                    0,
-                    1,
-                    0
-                  ],
-                  [
-                    -0.0,
-                    0,
-                    1.0
-                  ]
-                ]
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      28.9852,
+                      4.0,
+                      11.7961
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        -0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
               }
             },
-            "Color": [
-              0.35,
-              0.36,
-              0.4
-            ],
-            "Material": "SmoothPlastic",
-            "TopSurface": "Smooth",
-            "BottomSurface": "Smooth"
-          }
+            {
+              "name": "PostRight",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1.2,
+                  8,
+                  2.4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      24.7084,
+                      4.0,
+                      19.2039
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        -0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Lintel",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  9.7537,
+                  1.2,
+                  2.4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      26.8468,
+                      7.4,
+                      15.5
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        -0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Panel",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  7.3537,
+                  6.8,
+                  1.0
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      26.8468,
+                      3.4,
+                      15.5
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        -0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.95,
+                  0.55,
+                  0.2
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            }
+          ]
         },
         {
-          "name": "Lintel",
-          "className": "Part",
-          "properties": {
-            "Anchored": true,
-            "Size": [
-              9.7537,
-              1.2,
-              2.4
-            ],
-            "CFrame": {
-              "CFrame": {
-                "position": [
-                  -0.0,
-                  7.4,
-                  -31.0
+          "name": "Door3",
+          "className": "Model",
+          "children": [
+            {
+              "name": "PostLeft",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1.2,
+                  8,
+                  2.4
                 ],
-                "orientation": [
-                  [
-                    1.0,
-                    0,
-                    0.0
-                  ],
-                  [
-                    0,
-                    1,
-                    0
-                  ],
-                  [
-                    -0.0,
-                    0,
-                    1.0
-                  ]
-                ]
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -24.7084,
+                      4.0,
+                      19.2039
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
               }
             },
-            "Color": [
-              0.35,
-              0.36,
-              0.4
-            ],
-            "Material": "SmoothPlastic",
-            "TopSurface": "Smooth",
-            "BottomSurface": "Smooth"
-          }
-        },
-        {
-          "name": "Door",
-          "className": "Part",
-          "properties": {
-            "Anchored": true,
-            "Size": [
-              7.3537,
-              6.8,
-              1.0
-            ],
-            "CFrame": {
-              "CFrame": {
-                "position": [
-                  -0.0,
-                  3.4,
-                  -31.0
+            {
+              "name": "PostRight",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  1.2,
+                  8,
+                  2.4
                 ],
-                "orientation": [
-                  [
-                    1.0,
-                    0,
-                    0.0
-                  ],
-                  [
-                    0,
-                    1,
-                    0
-                  ],
-                  [
-                    -0.0,
-                    0,
-                    1.0
-                  ]
-                ]
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -28.9852,
+                      4.0,
+                      11.7961
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
               }
             },
-            "Color": [
-              0.95,
-              0.55,
-              0.2
-            ],
-            "Material": "SmoothPlastic",
-            "TopSurface": "Smooth",
-            "BottomSurface": "Smooth"
-          }
+            {
+              "name": "Lintel",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  9.7537,
+                  1.2,
+                  2.4
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -26.8468,
+                      7.4,
+                      15.5
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35,
+                  0.36,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            },
+            {
+              "name": "Panel",
+              "className": "Part",
+              "properties": {
+                "Anchored": true,
+                "Size": [
+                  7.3537,
+                  6.8,
+                  1.0
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -26.8468,
+                      3.4,
+                      15.5
+                    ],
+                    "orientation": [
+                      [
+                        -0.5,
+                        0,
+                        0.866
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        -0.866,
+                        0,
+                        -0.5
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.95,
+                  0.55,
+                  0.2
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth"
+              }
+            }
+          ]
         }
       ]
     },

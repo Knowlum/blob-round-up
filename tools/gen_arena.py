@@ -6,7 +6,7 @@ INNER_DIAMETER = 60
 WALL_THICKNESS = 2
 WALL_HEIGHT = 6
 SEGMENTS = 24
-DOOR_ANGLE_DEG = 270
+DOOR_ANGLES_DEG = [270, 30, 150]
 
 FLOOR = [0.80, 0.78, 0.72]
 WALL = [0.55, 0.57, 0.62]
@@ -61,7 +61,7 @@ def build():
     ring_r = radius + WALL_THICKNESS / 2
     outer_r = radius + WALL_THICKNESS
     seg_len = 2 * outer_r * math.sin(math.pi / SEGMENTS) + 0.2
-    door_index = round(DOOR_ANGLE_DEG / (360 / SEGMENTS)) % SEGMENTS
+    door_indices = [round(angle / (360 / SEGMENTS)) % SEGMENTS for angle in DOOR_ANGLES_DEG]
 
     floor_d = INNER_DIAMETER + 2 * WALL_THICKNESS + 2
     upright = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
@@ -69,28 +69,32 @@ def build():
 
     walls = []
     for i in range(SEGMENTS):
-        if i == door_index:
+        if i in door_indices:
             continue
         a = math.radians(i * 360 / SEGMENTS)
         pos = [ring_r * math.cos(a), WALL_HEIGHT / 2, ring_r * math.sin(a)]
         walls.append(part(f"Wall{i:02d}", [seg_len, WALL_HEIGHT, WALL_THICKNESS], pos, WALL, yaw(a)))
 
-    a = math.radians(door_index * 360 / SEGMENTS)
-    rot = yaw(a)
-    tangent = [-math.sin(a), 0, math.cos(a)]
-    center = [ring_r * math.cos(a), 0, ring_r * math.sin(a)]
-    half = seg_len / 2
     post_h = WALL_HEIGHT + 2
+    half = seg_len / 2
 
-    def at(offset_t, y):
-        return [center[0] + tangent[0] * offset_t, y, center[2] + tangent[2] * offset_t]
+    def door(name, index):
+        a = math.radians(index * 360 / SEGMENTS)
+        rot = yaw(a)
+        tangent = [-math.sin(a), 0, math.cos(a)]
+        center = [ring_r * math.cos(a), 0, ring_r * math.sin(a)]
 
-    door = model("CritterDoor", [
-        part("PostLeft", [1.2, post_h, WALL_THICKNESS + 0.4], at(-half, post_h / 2), FRAME, rot),
-        part("PostRight", [1.2, post_h, WALL_THICKNESS + 0.4], at(half, post_h / 2), FRAME, rot),
-        part("Lintel", [seg_len + 1.2, 1.2, WALL_THICKNESS + 0.4], at(0, post_h - 0.6), FRAME, rot),
-        part("Door", [seg_len - 1.2, post_h - 1.2, WALL_THICKNESS * 0.5], at(0, (post_h - 1.2) / 2), DOOR, rot),
-    ])
+        def at(offset_t, y):
+            return [center[0] + tangent[0] * offset_t, y, center[2] + tangent[2] * offset_t]
+
+        return model(name, [
+            part("PostLeft", [1.2, post_h, WALL_THICKNESS + 0.4], at(-half, post_h / 2), FRAME, rot),
+            part("PostRight", [1.2, post_h, WALL_THICKNESS + 0.4], at(half, post_h / 2), FRAME, rot),
+            part("Lintel", [seg_len + 1.2, 1.2, WALL_THICKNESS + 0.4], at(0, post_h - 0.6), FRAME, rot),
+            part("Panel", [seg_len - 1.2, post_h - 1.2, WALL_THICKNESS * 0.5], at(0, (post_h - 1.2) / 2), DOOR, rot),
+        ])
+
+    doors = model("Doors", [door(f"Door{n + 1}", index) for n, index in enumerate(door_indices)])
 
     spawn = {
         "name": "SpawnLocation",
@@ -134,7 +138,7 @@ def build():
         "children": [
             floor,
             model("Walls", walls),
-            door,
+            doors,
             spawn,
             model("Props", [crates_a, crates_b, tree, bench]),
         ],
