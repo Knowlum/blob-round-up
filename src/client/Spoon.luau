@@ -13,18 +13,20 @@ type Visual = {
 	bowl: Part,
 }
 
-type Hop = {
-	joint: Instance,
+type Offset = {
 	written: CFrame,
-	offset: Vector3,
+	offset: CFrame,
 }
 
 local swing = Config.Swing
 local look = Config.Spoon
 local startAngle = -math.rad(swing.SweepStartDeg)
 local endAngle = math.rad(swing.SweepEndDeg)
-local midSweep = swing.SweepTime * (1 - (1 - swing.SweepStartDeg / (swing.SweepStartDeg + swing.SweepEndDeg)) ^ (1 / 3))
-local swingLength = swing.SweepTime + swing.ShrinkTime
+local sweepStart = swing.WindUpTime
+local sweepEnd = sweepStart + swing.SweepTime
+local shrinkStart = sweepEnd + swing.HoldTime
+local midSweep = sweepStart + swing.SweepTime * (1 - (1 - swing.SweepStartDeg / (swing.SweepStartDeg + swing.SweepEndDeg)) ^ (1 / 3))
+local swingLength = shrinkStart + swing.ShrinkTime
 local pitch = math.rad(look.PitchDeg)
 local restTilt = CFrame.Angles(math.rad(look.RestTiltDeg), 0, 0)
 local handleTurn = CFrame.Angles(0, math.rad(90), 0)
@@ -35,8 +37,8 @@ folder.Parent = workspace
 
 local visuals: { [Player]: Visual } = {}
 local startedAt: { [Player]: number } = {}
-local rootJoints: { [Model]: Instance } = {}
-local hops: { [Model]: Hop } = {}
+local jointCache: { [Model]: { [string]: Instance } } = {}
+local offsets: { [Instance]: Offset } = {}
 
 local function spoonPart(name: string): Part
 	local part = Instance.new("Part")
@@ -100,7 +102,7 @@ local function lerp(a: number, b: number, x: number): number
 end
 
 local function hopHeight(t: number): number
-	local u = t / swing.HopTime
+	local u = (t - sweepStart) / swing.HopTime
 	if u <= 0 or u >= 1 then
 		return 0
 	end
@@ -189,12 +191,15 @@ local function update(player: Player, now: number)
 		place(visual, rest, look.RestScale)
 	else
 		local lift = hopHeight(t)
-		if t < swing.SweepTime then
-			local grow = snap(math.min(1, t / swing.GrowTime))
-			local a = snap(t / swing.SweepTime)
-			place(visual, arcGrip(root, lerp(startAngle, endAngle, a), lift), lerp(look.RestScale, 1, grow))
+		if t < sweepStart then
+			place(visual, arcGrip(root, startAngle, lift), 1)
+		elseif t < sweepEnd then
+			local a = snap((t - sweepStart) / swing.SweepTime)
+			place(visual, arcGrip(root, lerp(startAngle, endAngle, a), lift), 1)
+		elseif t < shrinkStart then
+			place(visual, arcGrip(root, endAngle, lift), 1)
 		else
-			local a = (t - swing.SweepTime) / swing.ShrinkTime
+			local a = (t - shrinkStart) / swing.ShrinkTime
 			place(visual, arcGrip(root, endAngle, lift):Lerp(rest, a * a * a), lerp(1, look.RestScale, snap(a)))
 		end
 	end
@@ -205,14 +210,19 @@ local function update(player: Player, now: number)
 	visual.bowl.LocalTransparencyModifier = fade
 end
 
-local function findRootJoint(character: Model): Instance?
-	local cached = rootJoints[character]
+local function findJoint(character: Model, name: string): Instance?
+	local cache = jointCache[character]
+	if not cache then
+		cache = {}
+		jointCache[character] = cache
+	end
+	local cached = cache[name]
 	if cached and cached.Parent then
 		return cached
 	end
 	for _, item in character:GetDescendants() do
-		if (item.Name == "Root" or item.Name == "RootJoint") and (item:IsA("Motor6D") or item:IsA("AnimationConstraint")) then
-			rootJoints[character] = item
+		if item.Name == name and (item:IsA("Motor6D") or item:IsA("AnimationConstraint")) then
+			cache[name] = item
 			return item
 		end
 	end
@@ -236,32 +246,52 @@ local function sameCFrame(a: CFrame, b: CFrame): boolean
 		and a.UpVector:Dot(b.UpVector) > 0.99999
 end
 
-local function applyHop(character: Model, lift: number)
-	local previous = hops[character]
-	if lift <= 0 and not previous then
-		return
-	end
-	local joint = if previous then previous.joint else findRootJoint(character)
-	if not joint then
+local function setOffset(joint: Instance, offset: CFrame?)
+	local previous = offsets[joint]
+	if not offset and not previous then
 		return
 	end
 	local animated: any = joint
 	local current: CFrame = animated.Transform
 	local base = current
 	if previous and sameCFrame(current, previous.written) then
-		base = CFrame.new(-previous.offset) * current
+		base = previous.offset:Inverse() * current
 	end
-	local frame = jointFrame(joint)
-	if lift > 0 and frame then
-		local offset = frame:VectorToObjectSpace(Vector3.new(0, lift, 0))
-		local written = CFrame.new(offset) * base
+	if offset then
+		local written = offset * base
 		animated.Transform = written
-		hops[character] = { joint = joint, written = written, offset = offset }
+		offsets[joint] = { written = written, offset = offset }
 	else
 		if base ~= current then
 			animated.Transform = base
 		end
-		hops[character] = nil
+		offsets[joint] = nil
+	end
+end
+
+local function poseWeight(t: number): number
+	local u = (t - sweepStart) / swing.HopTime
+	if u <= 0 or u >= 1 then
+		return 0
+	end
+	local ramp = swing.PoseRamp
+	return smooth(math.min(1, u / ramp)) * smooth(math.min(1, (1 - u) / ramp))
+end
+
+local function pose(character: Model, t: number?)
+	local lift = if t then hopHeight(t) else 0
+	local root = findJoint(character, "Root") or findJoint(character, "RootJoint")
+	if root then
+		local frame = jointFrame(root)
+		setOffset(root, if lift > 0 and frame then CFrame.new(frame:VectorToObjectSpace(Vector3.new(0, lift, 0))) else nil)
+	end
+	local weight = if t then poseWeight(t) else 0
+	for name, degrees in swing.PoseDeg do
+		local joint = findJoint(character, name)
+		if joint then
+			local angles = degrees * (math.pi / 180 * weight)
+			setOffset(joint, if weight > 0 then CFrame.Angles(angles.X, angles.Y, angles.Z) else nil)
+		end
 	end
 end
 
@@ -270,18 +300,17 @@ RunService.PreSimulation:Connect(function()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		if character then
-			local t = elapsed(player, now)
-			applyHop(character, if t then hopHeight(t) else 0)
+			pose(character, elapsed(player, now))
 		end
 	end
-	for character in hops do
-		if not character.Parent then
-			hops[character] = nil
+	for joint in offsets do
+		if not joint.Parent then
+			offsets[joint] = nil
 		end
 	end
-	for character in rootJoints do
+	for character in jointCache do
 		if not character.Parent then
-			rootJoints[character] = nil
+			jointCache[character] = nil
 		end
 	end
 end)

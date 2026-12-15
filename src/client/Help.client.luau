@@ -2,6 +2,7 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
@@ -134,4 +135,4 @@ end)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateControls)
 
 gui.Parent = player:WaitForChild("PlayerGui")
-show(true)
+show(not (RunService:IsStudio() and workspace:GetAttribute("SkipHelpCard") == true))
