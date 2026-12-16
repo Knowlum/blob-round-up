@@ -7,7 +7,6 @@ WALL_THICKNESS = 2
 WALL_HEIGHT = 6
 SEGMENTS = 24
 DOOR_ANGLES_DEG = [270, 30, 150]
-UNIT = 4.0
 
 YOGURT = [0.89, 0.77, 0.64]
 BOWL = [0.88, 0.79, 0.68]
@@ -17,31 +16,14 @@ DOOR = [0.95, 0.55, 0.20]
 FRAME = [0.48, 0.38, 0.62]
 SPAWN = [1.0, 1.0, 1.0]
 
-HITBOX_COLOR = [1.0, 1.0, 1.0]
-
 IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 UPRIGHT = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
 
 VISUAL = {"CanCollide": False, "CanQuery": False, "CanTouch": False}
-HITBOX = {"Transparency": 1, "CastShadow": False}
 
 
 def r(v):
     return round(v, 4)
-
-
-def matmul(a, b):
-    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
-
-
-def apply(m, v):
-    return [sum(m[i][k] * v[k] for k in range(3)) for i in range(3)]
-
-
-def rot_y(deg):
-    a = math.radians(deg)
-    c, s = math.cos(a), math.sin(a)
-    return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
 
 
 def cframe(pos, rot=IDENTITY):
@@ -76,16 +58,6 @@ def part(name, size, pos, color, rot=IDENTITY, material="SmoothPlastic", shape=N
 
 def model(name, children):
     return {"name": name, "className": "Model", "children": children}
-
-
-class Frame:
-    def __init__(self, origin, rot):
-        self.origin = origin
-        self.rot = rot
-
-    def place(self, local_pos, local_rot=IDENTITY):
-        p = apply(self.rot, local_pos)
-        return [self.origin[i] + p[i] for i in range(3)], matmul(self.rot, local_rot)
 
 
 def bowl(radius):
@@ -137,56 +109,6 @@ def bowl(radius):
     return floor, model("Bowl", [base, foot] + rim), model("Walls", walls), doors
 
 
-def hitbox(name, size, pos, rot=IDENTITY):
-    return part(name, size, pos, HITBOX_COLOR, rot, **HITBOX)
-
-
-def mango_cubes(origin, yaw_deg):
-    f = Frame(origin, rot_y(yaw_deg))
-    cubes = [
-        ("CubeLeft", (0.925, 0.975, 0.80), (-0.487, 0.0, 0.40), -2.0),
-        ("CubeRight", (0.955, 0.975, 0.80), (0.477, 0.005, 0.40), 3.0),
-        ("CubeTop", (0.95, 0.92, 0.84), (-0.02, 0.0, 1.22), 3.0),
-    ]
-    parts = []
-    for name, (sx, sy, sz), (px, py, pz), deg in cubes:
-        pos, rot = f.place([px * UNIT, pz * UNIT, -py * UNIT], rot_y(deg))
-        parts.append(hitbox(name, [sx * UNIT, sz * UNIT, sy * UNIT], pos, rot))
-    return model("MangoCubes", parts)
-
-
-def strawberry(origin, yaw_deg, scale, height):
-    f = Frame(origin, rot_y(yaw_deg))
-    pos, rot = f.place([0, height / 2, 1.4 * scale])
-    return model("Strawberry", [hitbox("Body", [7.6 * scale, height, 10.2 * scale], pos, rot)])
-
-
-def peach_wedge(origin, yaw_deg, scale, height):
-    f = Frame(origin, rot_y(yaw_deg))
-    half_w = 10.76 / 2 * scale
-    depth = 5.56 * scale
-    chord_z = -depth / 2
-    radius = (half_w ** 2 + depth ** 2) / (2 * depth)
-    cz = chord_z + depth - radius
-    slices = 8
-    w = 2 * half_w / slices
-    parts = []
-    for i in range(slices):
-        x = -half_w + (i + 0.5) * w
-        edge = min(abs(x) + w / 2, radius)
-        z_arc = cz + math.sqrt(max(radius ** 2 - edge ** 2, 0.0))
-        d = max(z_arc - chord_z, 0.6)
-        pos, rot = f.place([x, height / 2, chord_z + d / 2])
-        parts.append(hitbox(f"Slice{i + 1}", [w + 0.02, height, d], pos, rot))
-    return model("PeachWedge", parts)
-
-
-def shortbread(origin, yaw_deg, scale, height):
-    f = Frame(origin, rot_y(yaw_deg))
-    pos, rot = f.place([0, height / 2, 0])
-    return model("Shortbread", [hitbox("Body", [12.4 * scale, height, 5.0 * scale], pos, rot)])
-
-
 def build():
     radius = INNER_DIAMETER / 2
     floor, bowl_model, walls, doors = bowl(radius)
@@ -209,13 +131,6 @@ def build():
         },
     }
 
-    props = model("Props", [
-        mango_cubes([-14.17, 0, -7.39], 0),
-        strawberry([10.09, 0, -9.04], -51.5, 1.113, 6.6),
-        peach_wedge([14.09, 0, 11.92], 6.1, 1.276, 2.7),
-        shortbread([-9.98, 0, 15.08], -3.8, 1.18, 1.1),
-    ])
-
     return {
         "className": "Model",
         "children": [
@@ -224,7 +139,6 @@ def build():
             walls,
             doors,
             spawn,
-            props,
         ],
     }
 

@@ -2,8 +2,19 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+
+local spawnPad = workspace:WaitForChild("Arena"):WaitForChild("SpawnLocation") :: BasePart
+
+local function rescue(character: Model, root: BasePart)
+	local offset = Vector3.new(0, spawnPad.Size.Y / 2 + root.Size.Y / 2 + 3, 0)
+	local at = spawnPad.Position + offset
+	character:PivotTo(CFrame.lookAt(at, Vector3.new(Config.Arena.Center.X, at.Y, Config.Arena.Center.Z)))
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+end
 
 local function onCharacterAdded(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
@@ -26,3 +37,13 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 for _, player in Players:GetPlayers() do
 	onPlayerAdded(player)
 end
+
+RunService.Heartbeat:Connect(function()
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if character and root and root:IsA("BasePart") and root.Position.Y < Config.Player.RescueBelowY then
+			rescue(character, root)
+		end
+	end
+end)

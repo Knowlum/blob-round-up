@@ -149,7 +149,19 @@ swingEvent.OnServerEvent:Connect(function(player: Player, mode: any)
 		return
 	end
 	lastSwing[player] = now
-	resultEvent:FireAllClients(player, "Start", root.Position, if mode == "Bonk" then "Bonk" else "Catch")
+	local bonkSwing = mode == "Bonk"
+	resultEvent:FireAllClients(player, "Start", root.Position, if bonkSwing then "Bonk" else "Catch")
+
+	if bonkSwing then
+		local landsAt = now + bonkLandTime
+		while os.clock() < landsAt do
+			RunService.Heartbeat:Wait()
+		end
+		if not tryBonk(player) then
+			resultEvent:FireAllClients(player, "Miss", root.Position)
+		end
+		return
+	end
 
 	local catchDeadline = now + Config.Swing.CheckTime
 	while true do
@@ -161,14 +173,7 @@ swingEvent.OnServerEvent:Connect(function(player: Player, mode: any)
 		end
 		RunService.Heartbeat:Wait()
 	end
-
-	local landsAt = now + bonkLandTime
-	while os.clock() < landsAt do
-		RunService.Heartbeat:Wait()
-	end
-	if not tryBonk(player) then
-		resultEvent:FireAllClients(player, "Miss", root.Position)
-	end
+	resultEvent:FireAllClients(player, "Miss", root.Position)
 end)
 
 Players.PlayerRemoving:Connect(function(player: Player)

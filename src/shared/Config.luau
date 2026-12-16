@@ -13,6 +13,7 @@ Config.Player = {
 	TurnSpeedDeg = 720,
 	JumpEnabled = false,
 	MaxPlayers = 5,
+	RescueBelowY = -10,
 }
 
 Config.Input = {
@@ -34,6 +35,7 @@ Config.Swing = {
 	Reach = 7,
 	Width = 6,
 	CheckTime = 0.2,
+	BonkGuessMargin = 1.5,
 	Cooldown = 0.6,
 	ServerCooldownGrace = 0.1,
 	WindUpTime = 0.035,

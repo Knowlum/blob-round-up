@@ -80,7 +80,7 @@ end)
 
 local castParams = RaycastParams.new()
 castParams.FilterType = Enum.RaycastFilterType.Include
-castParams.FilterDescendantsInstances = { arena }
+castParams.FilterDescendantsInstances = { arena, workspace:WaitForChild("PropModels") }
 
 local function slide(direction: Vector3, doorAt: Vector3)
 	local character = player.Character

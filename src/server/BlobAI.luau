@@ -18,7 +18,7 @@ castParams.FilterType = Enum.RaycastFilterType.Include
 castParams.FilterDescendantsInstances = {
 	arena:WaitForChild("Walls"),
 	arena:WaitForChild("Doors"),
-	arena:WaitForChild("Props"),
+	workspace:WaitForChild("PropModels"),
 }
 
 type Blob = {
