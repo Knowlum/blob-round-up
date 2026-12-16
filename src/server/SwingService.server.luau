@@ -17,8 +17,8 @@ local minInterval = Config.Swing.Cooldown - Config.Swing.ServerCooldownGrace
 local bonkLandTime = Config.Overhead.WindUpTime + Config.Swing.SweepTime
 local lastSwing: { [Player]: number } = {}
 
-local function inSwing(root: BasePart, target: Vector3, margin: number): (boolean, number)
-	return SwingArea.contains(root.CFrame, target, margin)
+local function inSwing(root: BasePart, target: Vector3, margin: number, reach: number?): (boolean, number)
+	return SwingArea.contains(root.CFrame, target, margin, reach)
 end
 
 local function findBlob(root: BasePart): BasePart?
@@ -63,7 +63,7 @@ local function findTarget(swinger: Player, root: BasePart): (Instance?, BasePart
 	local bestDistance = math.huge
 	for _, candidate in targets(swinger) do
 		if PlayerData.canBeBonked(candidate.subject) then
-			local hit, distance = inSwing(root, candidate.root.Position, 0)
+			local hit, distance = inSwing(root, candidate.root.Position, Config.Swing.BonkServerMargin, Config.Swing.BonkReach)
 			if hit and distance < bestDistance then
 				best = candidate.subject
 				bestRoot = candidate.root

@@ -3,7 +3,7 @@ local Config = require(script.Parent:WaitForChild("Config"))
 
 local SwingArea = {}
 
-function SwingArea.contains(origin: CFrame, target: Vector3, margin: number): (boolean, number)
+function SwingArea.contains(origin: CFrame, target: Vector3, margin: number, reach: number?): (boolean, number)
 	local offset = target - origin.Position
 	local flat = Vector3.new(offset.X, 0, offset.Z)
 	local look = origin.LookVector
@@ -15,7 +15,7 @@ function SwingArea.contains(origin: CFrame, target: Vector3, margin: number): (b
 	local forward = flat:Dot(flatLook)
 	local side = math.abs(flat:Dot(Vector3.new(-flatLook.Z, 0, flatLook.X)))
 	local hit = forward >= -margin
-		and forward <= Config.Swing.Reach + margin
+		and forward <= (reach or Config.Swing.Reach) + margin
 		and side <= Config.Swing.Width / 2 + margin
 	return hit, flat.Magnitude
 end

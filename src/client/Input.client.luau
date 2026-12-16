@@ -116,7 +116,7 @@ local function predictMode(): string
 		local model = candidate.model
 		local otherRoot = model and model:FindFirstChild("HumanoidRootPart")
 		if otherRoot and otherRoot:IsA("BasePart") and bonkable(candidate.subject) then
-			if SwingArea.contains(origin, otherRoot.Position, Config.Swing.BonkGuessMargin) then
+			if SwingArea.contains(origin, otherRoot.Position, Config.Swing.BonkGuessMargin, Config.Swing.BonkReach) then
 				return "Bonk"
 			end
 		end
