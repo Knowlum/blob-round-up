@@ -1,0 +1,80 @@
+{
+  "name": "BlobRoundUp",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "Arena": {
+        "$path": "src/workspace/Arena.model.json"
+      },
+      "Blobs": {
+        "$className": "Folder"
+      },
+      "PropModels": {
+        "$path": "3D/final/PropModels.rbxm"
+      },
+      "SceneModels": {
+        "$path": "3D/final/SceneModels.rbxm"
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "Swing": {
+          "$className": "RemoteEvent"
+        },
+        "SwingResult": {
+          "$className": "RemoteEvent"
+        },
+        "Pushed": {
+          "$className": "RemoteEvent"
+        }
+      },
+      "ToolModels": {
+        "$path": "3D/final/ToolModels.rbxm"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$properties": {
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 0,
+        "CharacterWalkSpeed": 16,
+        "EnableMouseLockOption": false
+      },
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$path": "src/client"
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "ClockTime": 13.5,
+        "Brightness": 1.6,
+        "Ambient": [
+          0.45,
+          0.45,
+          0.5
+        ],
+        "OutdoorAmbient": [
+          0.6,
+          0.6,
+          0.65
+        ],
+        "EnvironmentDiffuseScale": 0.5,
+        "EnvironmentSpecularScale": 0.3
+      }
+    }
+  }
+}

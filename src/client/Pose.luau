@@ -1,5 +1,4 @@
 --!strict
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -257,11 +256,6 @@ RunService.PreSimulation:Connect(function()
 		local character = player.Character
 		if character then
 			apply(character, elapsed(player, now), modes[player], stunProgress(player))
-		end
-	end
-	for _, dummy in CollectionService:GetTagged("BonkDummy") do
-		if dummy:IsA("Model") then
-			apply(dummy, nil, nil, stunProgress(dummy))
 		end
 	end
 	for joint in offsets do

@@ -79,28 +79,15 @@ Config.Overhead = {
 }
 
 Config.Mace = {
-	HandleLength = 5,
-	HandleThickness = 0.7,
-	HeadLength = 3.8,
-	HeadDiameter = 2.6,
 	EndScale = 0.15,
-	HandleColor = Color3.fromRGB(255, 205, 40),
-	HeadColor = Color3.fromRGB(215, 35, 35),
 }
 
 Config.Spoon = {
 	RestScale = 0.35,
 	RestTiltDeg = 70,
-	HandleLength = 4.6,
-	HandleThickness = 0.35,
-	BowlWidth = 1.6,
-	BowlThickness = 0.45,
-	BowlLength = 2.2,
 	PivotHeight = -0.5,
 	PivotForward = 0.6,
 	PitchDeg = 15,
-	Color = Color3.fromRGB(205, 210, 220),
-	Reflectance = 0.2,
 }
 
 Config.Door = {

@@ -10,15 +10,8 @@ local Spoon = {}
 
 type Visual = {
 	model: Model,
-	spoon: Model,
-	handle: Part,
-	bowl: Part,
-	mace: Model,
-	maceHandle: Part,
-	maceHead: Part,
-	spoonMesh: MeshPart?,
-	maceMesh: MeshPart?,
-	parts: { BasePart },
+	spoon: MeshPart,
+	mace: MeshPart,
 }
 
 local swing = Config.Swing
@@ -32,7 +25,6 @@ local midSweep = sweepStart + swing.SweepTime * (1 - (1 - swing.SweepStartDeg / 
 local swingLength = shrinkStart + swing.ShrinkTime
 local pitch = math.rad(look.PitchDeg)
 local restTilt = CFrame.Angles(math.rad(look.RestTiltDeg), 0, 0)
-local handleTurn = CFrame.Angles(0, math.rad(90), 0)
 
 local folder = Instance.new("Folder")
 folder.Name = "Spoons"
@@ -47,14 +39,12 @@ local bonkLength = bonkShrinkStart + swing.ShrinkTime
 local overheadStart = math.rad(overhead.StartPitchDeg)
 local overheadEnd = math.rad(overhead.EndPitchDeg)
 
-local toolModels = ReplicatedStorage:FindFirstChild("ToolModels")
+local toolModels = ReplicatedStorage:WaitForChild("ToolModels")
 local spoonTurn = CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(0, math.rad(-90), 0)
 local maceTurn = CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(0, math.rad(90), 0)
 
-local function template(name: string): MeshPart?
-	local holder = toolModels and toolModels:FindFirstChild(name)
-	local mesh = holder and holder:FindFirstChildWhichIsA("MeshPart", true)
-	return mesh
+local function template(name: string): MeshPart
+	return toolModels:WaitForChild(name):FindFirstChildWhichIsA("MeshPart", true) :: MeshPart
 end
 
 local spoonTemplate = template("MP_Spoon")
@@ -64,93 +54,28 @@ local visuals: { [Player]: Visual } = {}
 local startedAt: { [Player]: number } = {}
 local modes: { [Player]: string } = {}
 
-local function spoonPart(name: string): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.Material = Enum.Material.Metal
-	part.Color = look.Color
-	part.Reflectance = look.Reflectance
-	return part
-end
-
-local function macePart(name: string, color: Color3, shape: Enum.PartType): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.Material = Enum.Material.SmoothPlastic
-	part.Color = color
-	part.Shape = shape
-	return part
+local function meshFrom(source: MeshPart, name: string): MeshPart
+	local mesh = source:Clone()
+	mesh.Name = name
+	mesh.Anchored = true
+	mesh.CanCollide = false
+	mesh.CanQuery = false
+	mesh.CanTouch = false
+	mesh.CastShadow = true
+	return mesh
 end
 
 local function newVisual(player: Player): Visual
 	local model = Instance.new("Model")
 	model.Name = player.Name
-
-	local spoon = Instance.new("Model")
-	spoon.Name = "Spoon"
-	local handle = spoonPart("Handle")
-	handle.Shape = Enum.PartType.Cylinder
-	handle.Parent = spoon
-	local bowl = spoonPart("Bowl")
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.Sphere
-	mesh.Parent = bowl
-	bowl.Parent = spoon
+	local spoon = meshFrom(spoonTemplate, "Spoon")
 	spoon.Parent = model
-
-	local maceModel = Instance.new("Model")
-	maceModel.Name = "Mace"
-	local maceHandle = macePart("Handle", mace.HandleColor, Enum.PartType.Cylinder)
-	maceHandle.Parent = maceModel
-	local maceHead = macePart("Head", mace.HeadColor, Enum.PartType.Cylinder)
-	maceHead.Parent = maceModel
-	local parts: { BasePart } = { handle, bowl, maceHandle, maceHead }
-
-	local function meshFrom(source: MeshPart?, parent: Model): MeshPart?
-		if not source then
-			return nil
-		end
-		local mesh = source:Clone()
-		mesh.Anchored = true
-		mesh.CanCollide = false
-		mesh.CanQuery = false
-		mesh.CanTouch = false
-		mesh.CastShadow = true
-		mesh.Parent = parent
-		table.insert(parts, mesh)
-		return mesh
-	end
-	local spoonMesh = meshFrom(spoonTemplate, spoon)
-	if spoonMesh then
-		handle.Parent = nil
-		bowl.Parent = nil
-	end
-	local maceMesh = meshFrom(maceTemplate, maceModel)
-	if maceMesh then
-		maceHandle.Parent = nil
-		maceHead.Parent = nil
-	end
-
+	local maceMesh = meshFrom(maceTemplate, "Mace")
 	model.Parent = folder
 	return {
 		model = model,
 		spoon = spoon,
-		handle = handle,
-		bowl = bowl,
-		mace = maceModel,
-		maceHandle = maceHandle,
-		maceHead = maceHead,
-		spoonMesh = spoonMesh,
-		maceMesh = maceMesh,
-		parts = parts,
+		mace = maceMesh,
 	}
 end
 
@@ -166,34 +91,11 @@ local function placeMesh(mesh: MeshPart, source: MeshPart, turn: CFrame, grip: C
 end
 
 local function placeMace(visual: Visual, grip: CFrame, scale: number)
-	local maceMesh = visual.maceMesh
-	if maceMesh and maceTemplate then
-		placeMesh(maceMesh, maceTemplate, maceTurn, grip, scale)
-		return
-	end
-	local handleLength = mace.HandleLength * scale
-	local thickness = mace.HandleThickness * scale
-	local diameter = mace.HeadDiameter * scale
-	visual.maceHandle.Size = Vector3.new(handleLength, thickness, thickness)
-	visual.maceHandle.CFrame = grip * CFrame.new(0, 0, -handleLength / 2) * handleTurn
-	local headLength = mace.HeadLength * scale
-	visual.maceHead.Size = Vector3.new(headLength, diameter, diameter)
-	visual.maceHead.CFrame = grip * CFrame.new(0, 0, -(handleLength + diameter * 0.45)) * CFrame.Angles(0, 0, math.rad(90))
+	placeMesh(visual.mace, maceTemplate, maceTurn, grip, scale)
 end
 
 local function place(visual: Visual, grip: CFrame, scale: number)
-	local spoonMesh = visual.spoonMesh
-	if spoonMesh and spoonTemplate then
-		placeMesh(spoonMesh, spoonTemplate, spoonTurn, grip, scale)
-		return
-	end
-	local handleLength = look.HandleLength * scale
-	local thickness = look.HandleThickness * scale
-	local bowlLength = look.BowlLength * scale
-	visual.handle.Size = Vector3.new(handleLength, thickness, thickness)
-	visual.handle.CFrame = grip * CFrame.new(0, 0, -handleLength / 2) * handleTurn
-	visual.bowl.Size = Vector3.new(look.BowlWidth * scale, look.BowlThickness * scale, bowlLength)
-	visual.bowl.CFrame = grip * CFrame.new(0, 0, -(handleLength + bowlLength * 0.45))
+	placeMesh(visual.spoon, spoonTemplate, spoonTurn, grip, scale)
 end
 
 local function handGrip(character: Model): CFrame?
@@ -348,9 +250,8 @@ local function update(player: Player, now: number)
 
 	local head = character:FindFirstChild("Head")
 	local fade = if head and head:IsA("BasePart") then head.LocalTransparencyModifier else 0
-	for _, part in visual.parts do
-		part.LocalTransparencyModifier = fade
-	end
+	visual.spoon.LocalTransparencyModifier = fade
+	visual.mace.LocalTransparencyModifier = fade
 end
 
 RunService.RenderStepped:Connect(function()

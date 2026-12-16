@@ -51,7 +51,10 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "ClockTime": 13.5,
+        "GlobalShadows": true,
+        "ClockTime": 13.6,
+        "GeographicLatitude": 12,
+        "ShadowSoftness": 1,
         "Brightness": 1.6,
         "Ambient": [
           0.45,

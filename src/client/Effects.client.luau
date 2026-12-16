@@ -1,5 +1,4 @@
 --!strict
-local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,32 +19,6 @@ local function effectPart(): Part
 	part.CastShadow = false
 	part.Material = Enum.Material.Neon
 	return part
-end
-
-local function swish(player: Player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root or not root:IsA("BasePart") then
-		return
-	end
-	local reach = Config.Swing.Reach
-	local width = Config.Swing.Width
-	local look = root.CFrame.LookVector
-	local flatLook = Vector3.new(look.X, 0, look.Z)
-	if flatLook.Magnitude < 0.01 then
-		return
-	end
-	flatLook = flatLook.Unit
-	local center = Vector3.new(root.Position.X, 0.1, root.Position.Z) + flatLook * (reach / 2)
-
-	local part = effectPart()
-	part.Size = Vector3.new(width, 0.1, reach)
-	part.CFrame = CFrame.lookAt(center, center + flatLook)
-	part.Color = Color3.new(1, 1, 1)
-	part.Transparency = 0.4
-	part.Parent = workspace
-	TweenService:Create(part, TweenInfo.new(0.2), { Transparency = 1 }):Play()
-	Debris:AddItem(part, 0.25)
 end
 
 local function pop(position: Vector3)
@@ -161,11 +134,6 @@ RunService.RenderStepped:Connect(function()
 	for _, player in Players:GetPlayers() do
 		blink(player, player.Character, hidden)
 	end
-	for _, dummy in CollectionService:GetTagged("BonkDummy") do
-		if dummy:IsA("Model") then
-			blink(dummy, dummy, hidden)
-		end
-	end
 	for character in blinking do
 		if not character.Parent then
 			blinking[character] = nil
@@ -184,18 +152,6 @@ local function watchPlayer(player: Player)
 	setStars(player)
 end
 
-local function watchDummy(dummy: Instance)
-	dummy:GetAttributeChangedSignal("Stunned"):Connect(function()
-		setStars(dummy)
-	end)
-	setStars(dummy)
-end
-
-CollectionService:GetInstanceAddedSignal("BonkDummy"):Connect(watchDummy)
-for _, dummy in CollectionService:GetTagged("BonkDummy") do
-	watchDummy(dummy)
-end
-
 Players.PlayerAdded:Connect(watchPlayer)
 for _, player in Players:GetPlayers() do
 	watchPlayer(player)
@@ -207,7 +163,6 @@ resultEvent.OnClientEvent:Connect(function(player: Player, result: string, posit
 		if player ~= Players.LocalPlayer then
 			Spoon.play(player, if extra == "Bonk" then "Bonk" else "Catch")
 		end
-		task.delay(Spoon.midSweepDelay(player), swish, player)
 		return
 	end
 	task.delay(if result == "Bonk" then Spoon.hitDelay(player) else Spoon.midSweepDelay(player), function()

@@ -168,6 +168,7 @@ RunService.RenderStepped:Connect(function()
 		status.Text = ""
 	end
 	notice.Visible = state == "Play" and player:GetAttribute("InRound") ~= true
+	held.Visible = state ~= "Lobby"
 	if resultsShownAt > 0 and os.clock() >= resultsShownAt then
 		resultsShownAt = 0
 		panel.Visible = state == "Results"

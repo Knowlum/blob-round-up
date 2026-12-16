@@ -1,5 +1,4 @@
 --!strict
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -47,29 +46,12 @@ local function rootOf(player: Player): BasePart?
 	return nil
 end
 
-local function dummyRoot(model: Instance): BasePart?
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	local root = model:FindFirstChild("HumanoidRootPart")
-	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
-		return root
-	end
-	return nil
-end
-
 local function targets(swinger: Player): { { subject: Instance, root: BasePart } }
 	local list = {}
 	for _, other in Players:GetPlayers() do
 		local otherRoot = if other ~= swinger then rootOf(other) else nil
 		if otherRoot then
 			table.insert(list, { subject = other :: Instance, root = otherRoot })
-		end
-	end
-	if RunService:IsStudio() then
-		for _, dummy in CollectionService:GetTagged("BonkDummy") do
-			local root = dummyRoot(dummy)
-			if root then
-				table.insert(list, { subject = dummy, root = root })
-			end
 		end
 	end
 	return list
