@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local fx = Config.RoundFX
 local player = Players.LocalPlayer
@@ -152,6 +153,9 @@ local function showReady(round: number)
 		task.delay((i - 1) * step, function()
 			if scale.Parent then
 				tween(scale, fx.LetterPop, { Scale = 1 }, Enum.EasingStyle.Back)
+				if char ~= " " then
+					Sounds.letterPop()
+				end
 			end
 		end)
 	end
@@ -172,6 +176,7 @@ local function hideCount()
 end
 
 local function playRoundEnd()
+	Sounds.roundEnd()
 	setBorder(0)
 	flash.BackgroundTransparency = 0
 	tween(flash, fx.FlashTime, { BackgroundTransparency = 1 })
@@ -195,6 +200,7 @@ end
 
 local lastState: any = workspace:GetAttribute("RoundState")
 local countdownKey: number? = nil
+local lastTick = 0
 local stage = ""
 
 RunService.RenderStepped:Connect(function()
@@ -221,10 +227,16 @@ RunService.RenderStepped:Connect(function()
 	end
 
 	if state == "Play" and left and left > 0 and left <= fx.WarningTime then
+		local second = math.ceil(left)
+		if second ~= lastTick then
+			lastTick = second
+			Sounds.finalTick()
+		end
 		local sinceTick = math.ceil(left) - left
 		local fade = math.max(0, 1 - sinceTick / fx.PulseFade)
 		setBorder(fx.BorderMaxOpacity * fade * fade)
 	elseif state == "Play" then
+		lastTick = 0
 		setBorder(0)
 	end
 
@@ -233,7 +245,7 @@ RunService.RenderStepped:Connect(function()
 			countdownKey = endsAt
 			stage = ""
 		end
-		local nextStage = if left <= 1 then "1" elseif left <= 2 then "2" elseif left <= fx.ReadyTime + 2 then "ready" else ""
+		local nextStage = if left <= 1 then "1" elseif left <= 2 then "2" elseif left <= 3 then "3" elseif left <= fx.ReadyTime + 3 then "ready" else ""
 		if nextStage ~= stage then
 			stage = nextStage
 			if nextStage == "ready" then
@@ -241,10 +253,12 @@ RunService.RenderStepped:Connect(function()
 				showReady(if typeof(round) == "number" then round else 1)
 			elseif nextStage ~= "" then
 				showCount(nextStage)
+				Sounds.countdown(left)
 			end
 		end
 	elseif state ~= "Play" and stage ~= "" and stage ~= "go" then
 		stage = ""
+		Sounds.stopCountdown()
 		clearReady()
 		hideCount()
 	end

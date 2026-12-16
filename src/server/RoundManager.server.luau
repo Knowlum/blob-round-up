@@ -9,6 +9,15 @@ local BlobAI = require(script.Parent:WaitForChild("BlobAI"))
 local Doors = require(script.Parent:WaitForChild("Doors"))
 
 local cfg = Config.Round
+local readyEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Ready") :: RemoteEvent
+local resultsShownAt = math.huge
+local ready = false
+
+readyEvent.OnServerEvent:Connect(function()
+	if workspace:GetAttribute("RoundState") == "Results" and os.clock() >= resultsShownAt then
+		ready = true
+	end
+end)
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -57,15 +66,16 @@ local function standings(): { { name: string, userId: number, score: number, pla
 	return list
 end
 
-local function lobby()
+local function lobby(extra: number)
+	local countdown = cfg.LobbyCountdown + extra
 	BlobAI.clear()
 	setState("Lobby")
 	while true do
 		while not enoughPlayers() do
 			task.wait(0.5)
 		end
-		setState("Lobby", cfg.LobbyCountdown)
-		local endsAt = now() + cfg.LobbyCountdown
+		setState("Lobby", countdown)
+		local endsAt = now() + countdown
 		local ready = true
 		while now() < endsAt do
 			if not enoughPlayers() then
@@ -127,8 +137,13 @@ end
 
 local function results()
 	workspace:SetAttribute("Results", HttpService:JSONEncode(standings()))
-	setState("Results", cfg.ResultsTime)
-	task.wait(cfg.ResultsTime)
+	ready = false
+	resultsShownAt = os.clock() + Config.RoundFX.ResultsDelay
+	setState("Results")
+	while not ready do
+		task.wait(0.1)
+	end
+	resultsShownAt = math.huge
 end
 
 local function match()
@@ -138,7 +153,7 @@ local function match()
 	end
 	for round = 1, cfg.RoundsPerMatch do
 		workspace:SetAttribute("Round", round)
-		lobby()
+		lobby(if round > 1 then cfg.BetweenRounds else 0)
 		play()
 		endRound()
 	end

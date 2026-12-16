@@ -2,10 +2,13 @@
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
-local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"))
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local player = Players.LocalPlayer
 local font = Enum.Font.FredokaOne
@@ -194,6 +197,37 @@ title.TextColor3 = ui.Purple
 title.Text = "Winners"
 title.Parent = panel
 
+local readyButton = Instance.new("TextButton")
+readyButton.Name = "Ready"
+readyButton.LayoutOrder = 1000
+readyButton.Size = UDim2.fromOffset(236, 46)
+readyButton.BackgroundColor3 = ui.Button
+readyButton.Font = ui.Font
+readyButton.TextSize = 28
+readyButton.TextColor3 = ui.ButtonText
+readyButton.Text = "Ready"
+corner(readyButton, UDim.new(0, 14))
+readyButton.Parent = panel
+
+local readyEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Ready") :: RemoteEvent
+Sounds.hoverOn(readyButton)
+readyButton.Activated:Connect(function()
+	if not readyButton.Active then
+		return
+	end
+	Sounds.click()
+	readyButton.Active = false
+	readyButton.AutoButtonColor = false
+	readyButton.Text = "Starting..."
+	readyEvent:FireServer()
+end)
+
+local function resetReady()
+	readyButton.Active = true
+	readyButton.AutoButtonColor = true
+	readyButton.Text = "Ready"
+end
+
 local function scalePanel()
 	local camera = workspace.CurrentCamera
 	local height = if camera then camera.ViewportSize.Y else ui.CardReferenceHeight
@@ -342,7 +376,7 @@ RunService.RenderStepped:Connect(function()
 	elseif state == "Play" then
 		text = if left then string.format("%d:%02d", left // 60, left % 60) else ""
 	elseif state == "Results" then
-		text = if left then "Next match in " .. left else ""
+		text = ""
 	end
 	status.Text = text
 	status.TextSize = if string.find(text, "^%d+:%d+$") then 30 else 22
@@ -352,6 +386,15 @@ RunService.RenderStepped:Connect(function()
 	if resultsShownAt > 0 and os.clock() >= resultsShownAt then
 		resultsShownAt = 0
 		panel.Visible = state == "Results"
+		if panel.Visible then
+			resetReady()
+			if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+				GuiService.SelectedObject = readyButton
+			end
+		end
+	end
+	if not panel.Visible and GuiService.SelectedObject == readyButton then
+		GuiService.SelectedObject = nil
 	end
 end)
 

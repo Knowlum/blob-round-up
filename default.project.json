@@ -26,6 +26,9 @@
         },
         "Pushed": {
           "$className": "RemoteEvent"
+        },
+        "Ready": {
+          "$className": "RemoteEvent"
         }
       }
     },
