@@ -10,3 +10,4 @@ __pycache__/
 *.blend1
 
 Arts/
+Sounds/*.md

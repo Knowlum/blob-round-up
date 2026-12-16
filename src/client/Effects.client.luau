@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Spoon = require(script.Parent:WaitForChild("Spoon"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local resultEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SwingResult") :: RemoteEvent
 
@@ -144,6 +145,15 @@ end)
 local function watchPlayer(player: Player)
 	player:GetAttributeChangedSignal("Stunned"):Connect(function()
 		setStars(player)
+		Sounds.stun(player, player:GetAttribute("Stunned") == true)
+	end)
+	local wasImmune = player:GetAttribute("Immune") == true
+	player:GetAttributeChangedSignal("Immune"):Connect(function()
+		local immune = player:GetAttribute("Immune") == true
+		if wasImmune and not immune and workspace:GetAttribute("RoundState") == "Play" then
+			Sounds.immunityEnds(player)
+		end
+		wasImmune = immune
 	end)
 	player.CharacterAdded:Connect(function(character: Model)
 		character:WaitForChild("Head")
@@ -157,7 +167,21 @@ for _, player in Players:GetPlayers() do
 	watchPlayer(player)
 end
 
-resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, extra: any)
+local function watchBlob(blob: Instance)
+	blob:GetAttributeChangedSignal("State"):Connect(function()
+		if blob:GetAttribute("State") == "Scared" then
+			Sounds.blobScared()
+		end
+	end)
+end
+
+local blobFolder = workspace:WaitForChild("Blobs")
+blobFolder.ChildAdded:Connect(watchBlob)
+for _, blob in blobFolder:GetChildren() do
+	watchBlob(blob)
+end
+
+resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, extra: any, dropped: any)
 	local target: Instance? = if typeof(extra) == "Instance" then extra else nil
 	if result == "Start" then
 		if player ~= Players.LocalPlayer then
@@ -165,14 +189,22 @@ resultEvent.OnClientEvent:Connect(function(player: Player, result: string, posit
 		end
 		return
 	end
-	task.delay(if result == "Bonk" then Spoon.hitDelay(player) else Spoon.midSweepDelay(player), function()
+	local landed = result == "Bonk" or (result == "Miss" and extra == "Bonk")
+	task.delay(if landed then Spoon.hitDelay(player) else Spoon.midSweepDelay(player), function()
 		if result == "Catch" then
 			pop(position)
+			Sounds.catch(player)
 		elseif result == "Bonk" then
 			impact(position)
+			Sounds.bonkHit(player, target)
+			if typeof(dropped) == "number" and dropped > 0 then
+				Sounds.blobsDropped(dropped)
+			end
 			if target == Players.LocalPlayer then
 				workspace.CurrentCamera:SetAttribute("ShakeUntil", os.clock() + Config.Bonk.ShakeTime)
 			end
+		elseif result == "Miss" and extra == "Bonk" then
+			Sounds.bonkMiss(player)
 		end
 	end)
 end)

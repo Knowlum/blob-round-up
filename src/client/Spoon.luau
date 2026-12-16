@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local Spoon = {}
 
@@ -175,6 +176,7 @@ function Spoon.play(player: Player, mode: string?)
 	startedAt[player] = os.clock()
 	modes[player] = chosen
 	Pose.play(player, if chosen == "Bonk" then bonkSweepStart else sweepStart, chosen)
+	Sounds.swing(player, chosen)
 	if player == Players.LocalPlayer then
 		slowDown(player)
 	end

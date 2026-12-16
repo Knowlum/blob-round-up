@@ -74,13 +74,14 @@ local function findTarget(swinger: Player, root: BasePart): (Instance?, BasePart
 	return best, bestRoot
 end
 
-local function bonk(target: Instance, targetRoot: BasePart)
+local function bonk(target: Instance, targetRoot: BasePart): number
 	local dropped = math.min(Config.Bonk.BlobsDropped, PlayerData.getBlobs(target))
 	PlayerData.addBlobs(target, -dropped)
 	PlayerData.stun(target)
 	for _ = 1, dropped do
 		BlobAI.drop(targetRoot.Position)
 	end
+	return dropped
 end
 
 local function canSwing(player: Player): boolean
@@ -112,8 +113,8 @@ local function tryBonk(player: Player): boolean
 	if not target or not targetRoot then
 		return false
 	end
-	bonk(target, targetRoot)
-	resultEvent:FireAllClients(player, "Bonk", targetRoot.Position, target)
+	local dropped = bonk(target, targetRoot)
+	resultEvent:FireAllClients(player, "Bonk", targetRoot.Position, target, dropped)
 	return true
 end
 
@@ -140,7 +141,7 @@ swingEvent.OnServerEvent:Connect(function(player: Player, mode: any)
 			RunService.Heartbeat:Wait()
 		end
 		if not tryBonk(player) then
-			resultEvent:FireAllClients(player, "Miss", root.Position)
+			resultEvent:FireAllClients(player, "Miss", root.Position, "Bonk")
 		end
 		return
 	end

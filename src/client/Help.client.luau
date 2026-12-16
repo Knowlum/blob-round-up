@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local player = Players.LocalPlayer
 local ui = Config.UI
@@ -195,13 +196,17 @@ local function show(visible: boolean)
 	card.Visible = visible
 	reopen.Visible = not visible
 	if visible then
+		Sounds.open()
 		updateControls()
 	elseif GuiService.SelectedObject == play then
 		GuiService.SelectedObject = nil
 	end
 end
 
+Sounds.hoverOn(play)
+Sounds.hoverOn(reopen)
 play.Activated:Connect(function()
+	Sounds.click()
 	show(false)
 end)
 reopen.Activated:Connect(function()

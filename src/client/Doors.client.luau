@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local cfg = Config.Door
 local player = Players.LocalPlayer
@@ -52,6 +53,11 @@ local function addDoor(model: Instance)
 		plates = { newPlate(left, leftSide), newPlate(right, -leftSide) },
 		amount = 0,
 	})
+	model:GetAttributeChangedSignal("Open"):Connect(function()
+		if model:GetAttribute("Open") == true then
+			task.delay(cfg.MoveTime, Sounds.blobsReleased)
+		end
+	end)
 end
 
 for _, model in doorsFolder:GetChildren() do
