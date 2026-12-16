@@ -192,5 +192,16 @@ end
 
 workspace:SetAttribute("Rounds", cfg.RoundsPerMatch)
 while true do
-	match()
+	local ok, err = xpcall(match, debug.traceback)
+	if not ok then
+		warn("[RoundManager] match failed, back to lobby:\n" .. tostring(err))
+		pcall(BlobAI.clear)
+		pcall(Doors.close)
+		for _, player in Players:GetPlayers() do
+			pcall(PlayerData.setInRound, player, false)
+		end
+		ready = false
+		resultsShownAt = math.huge
+		task.wait(1)
+	end
 end
