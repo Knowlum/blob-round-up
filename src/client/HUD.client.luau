@@ -1,4 +1,5 @@
 --!strict
+local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,68 +23,198 @@ local function label(name: string, parent: Instance): TextLabel
 	return text
 end
 
+local ui = Config.UI
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "HUD"
 gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = false
+gui.IgnoreGuiInset = true
 
-local status = label("Status", gui)
-status.AnchorPoint = Vector2.new(0.5, 0)
-status.Position = UDim2.new(0.5, 0, 0, 8)
-status.Size = UDim2.fromOffset(420, 48)
+local function corner(parent: Instance, radius: UDim)
+	local round = Instance.new("UICorner")
+	round.CornerRadius = radius
+	round.Parent = parent
+end
 
-local notice = label("Notice", gui)
-notice.AnchorPoint = Vector2.new(0.5, 0)
-notice.Position = UDim2.new(0.5, 0, 0, 58)
-notice.Size = UDim2.fromOffset(520, 30)
-notice.TextColor3 = Color3.fromRGB(255, 225, 140)
+local function pill(name: string, parent: Instance, order: number): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.LayoutOrder = order
+	frame.Size = UDim2.fromOffset(0, ui.PillHeight)
+	frame.AutomaticSize = Enum.AutomaticSize.X
+	frame.BackgroundColor3 = ui.Cream
+	corner(frame, UDim.new(0, 14))
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = ui.Border
+	stroke.Thickness = ui.BorderThickness
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = frame
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 14)
+	pad.Parent = frame
+	local row = Instance.new("UIListLayout")
+	row.FillDirection = Enum.FillDirection.Horizontal
+	row.VerticalAlignment = Enum.VerticalAlignment.Center
+	row.SortOrder = Enum.SortOrder.LayoutOrder
+	row.Padding = UDim.new(0, 8)
+	row.Parent = frame
+	frame.Parent = parent
+	return frame
+end
+
+local function pillText(name: string, parent: Instance, order: number, size: number): TextLabel
+	local text = Instance.new("TextLabel")
+	text.Name = name
+	text.LayoutOrder = order
+	text.BackgroundTransparency = 1
+	text.Font = ui.Font
+	text.TextSize = size
+	text.TextColor3 = ui.Ink
+	text.Size = UDim2.new(0, 0, 1, 0)
+	text.AutomaticSize = Enum.AutomaticSize.X
+	text.Text = ""
+	text.Parent = parent
+	return text
+end
+
+local function dot(parent: Instance, size: UDim2, position: UDim2, anchor: Vector2, color: Color3, radius: UDim)
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = anchor
+	frame.Position = position
+	frame.Size = size
+	frame.BackgroundColor3 = color
+	frame.BorderSizePixel = 0
+	corner(frame, radius)
+	frame.Parent = parent
+	return frame
+end
+
+local bar = Instance.new("Frame")
+bar.Name = "TopBar"
+bar.AnchorPoint = Vector2.new(0.5, 0.5)
+bar.Size = UDim2.fromOffset(0, ui.PillHeight)
+bar.AutomaticSize = Enum.AutomaticSize.X
+bar.BackgroundTransparency = 1
+bar.Parent = gui
+
+local barLayout = Instance.new("UIListLayout")
+barLayout.FillDirection = Enum.FillDirection.Horizontal
+barLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+barLayout.SortOrder = Enum.SortOrder.LayoutOrder
+barLayout.Padding = UDim.new(0, ui.PillGap)
+barLayout.Parent = bar
+
+local blobPill = pill("Blobs", bar, 1)
+local blobIcon = Instance.new("Frame")
+blobIcon.Name = "Icon"
+blobIcon.LayoutOrder = 0
+blobIcon.Size = UDim2.fromOffset(30, 24)
+blobIcon.BackgroundColor3 = ui.Purple
+corner(blobIcon, UDim.new(0.5, 0))
+dot(blobIcon, UDim2.fromOffset(5, 8), UDim2.fromScale(0.36, 0.45), Vector2.new(0.5, 0.5), Color3.new(1, 1, 1), UDim.new(1, 0))
+dot(blobIcon, UDim2.fromOffset(5, 8), UDim2.fromScale(0.64, 0.45), Vector2.new(0.5, 0.5), Color3.new(1, 1, 1), UDim.new(1, 0))
+blobIcon.Parent = blobPill
+local held = pillText("Count", blobPill, 1, 30)
+local heldWord = pillText("Word", blobPill, 2, 20)
+heldWord.Text = "Blobs"
+
+local timerPill = pill("Timer", bar, 2)
+local clock = Instance.new("Frame")
+clock.Name = "Icon"
+clock.LayoutOrder = 0
+clock.Size = UDim2.fromOffset(24, 24)
+clock.BackgroundTransparency = 1
+corner(clock, UDim.new(1, 0))
+local clockStroke = Instance.new("UIStroke")
+clockStroke.Color = ui.Purple
+clockStroke.Thickness = 3
+clockStroke.Parent = clock
+dot(clock, UDim2.fromOffset(3, 9), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 1), ui.Purple, UDim.new(1, 0))
+dot(clock, UDim2.fromOffset(7, 3), UDim2.fromScale(0.5, 0.5), Vector2.new(0, 0.5), ui.Purple, UDim.new(1, 0))
+clock.Parent = timerPill
+local status = pillText("Time", timerPill, 1, 30)
+
+local noticePill = pill("Notice", gui, 0)
+noticePill.AnchorPoint = Vector2.new(0.5, 0)
+noticePill.Size = UDim2.fromOffset(0, 32)
+local notice = pillText("Text", noticePill, 1, 18)
 notice.Text = "Round in progress: you'll join the next one"
-notice.Visible = false
+noticePill.Visible = false
 
-local held = label("Held", gui)
-held.AnchorPoint = Vector2.new(0, 0)
-held.Position = UDim2.fromOffset(16, 8)
-held.Size = UDim2.fromOffset(200, 40)
-held.TextXAlignment = Enum.TextXAlignment.Left
+local function placeBar()
+	local inset = GuiService.TopbarInset
+	local height = if inset.Height > 0 then inset.Max.Y else ui.TopbarHeight
+	bar.Position = UDim2.new(0.5, 0, 0, height / 2)
+	noticePill.Position = UDim2.new(0.5, 0, 0, height / 2 + ui.PillHeight / 2 + 8)
+end
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeBar)
+placeBar()
 
 local panel = Instance.new("Frame")
 panel.Name = "Results"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(360, 80)
+panel.Size = UDim2.fromOffset(ui.ResultsWidth, 0)
 panel.AutomaticSize = Enum.AutomaticSize.Y
-panel.BackgroundColor3 = Color3.fromRGB(30, 32, 40)
-panel.BackgroundTransparency = 0.15
+panel.BackgroundColor3 = ui.Cream
 panel.Visible = false
+corner(panel, UDim.new(0, 22))
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Color = ui.Border
+panelStroke.Thickness = ui.BorderThickness
+panelStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+panelStroke.Parent = panel
 panel.Parent = gui
 
-local panelCorner = Instance.new("UICorner")
-panelCorner.CornerRadius = UDim.new(0, 16)
-panelCorner.Parent = panel
+local panelScale = Instance.new("UIScale")
+panelScale.Parent = panel
 
 local panelPadding = Instance.new("UIPadding")
-panelPadding.PaddingTop = UDim.new(0, 12)
-panelPadding.PaddingBottom = UDim.new(0, 16)
+panelPadding.PaddingTop = UDim.new(0, 10)
+panelPadding.PaddingBottom = UDim.new(0, 18)
 panelPadding.PaddingLeft = UDim.new(0, 20)
 panelPadding.PaddingRight = UDim.new(0, 20)
 panelPadding.Parent = panel
 
 local panelLayout = Instance.new("UIListLayout")
 panelLayout.SortOrder = Enum.SortOrder.LayoutOrder
+panelLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 panelLayout.Padding = UDim.new(0, 6)
 panelLayout.Parent = panel
 
-local title = label("Title", panel)
-title.Size = UDim2.new(1, 0, 0, 44)
-title.Text = "Winners"
+local title = Instance.new("TextLabel")
+title.Name = "Title"
 title.LayoutOrder = 0
+title.Size = UDim2.new(1, 0, 0, 46)
+title.BackgroundTransparency = 1
+title.Font = ui.Font
+title.TextSize = 40
+title.TextColor3 = ui.Purple
+title.Text = "Winners"
+title.Parent = panel
+
+local function scalePanel()
+	local camera = workspace.CurrentCamera
+	local height = if camera then camera.ViewportSize.Y else ui.CardReferenceHeight
+	panelScale.Scale = math.clamp(height / ui.CardReferenceHeight, ui.CardMinScale, ui.CardMaxScale)
+end
+local function watchCamera()
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(scalePanel)
+	end
+	scalePanel()
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+watchCamera()
 
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local placeColors = {
-	[1] = Color3.fromRGB(255, 215, 70),
-	[2] = Color3.fromRGB(210, 215, 225),
-	[3] = Color3.fromRGB(225, 150, 90),
+	[1] = ui.Gold,
+	[2] = ui.Silver,
+	[3] = ui.Bronze,
 }
 
 local function ordinal(n: number): string
@@ -104,8 +235,8 @@ end
 
 local function showResults()
 	for _, child in panel:GetChildren() do
-		if child:IsA("TextLabel") and child ~= title then
-			child:Destroy()
+		if child:IsA("Frame") then
+		child:Destroy()
 		end
 	end
 	local raw = workspace:GetAttribute("Results")
@@ -119,12 +250,59 @@ local function showResults()
 		return
 	end
 	for i, entry in list do
-		local row = label("Row" .. i, panel)
-		row.Size = UDim2.new(1, 0, 0, 34)
+		local own = entry.userId == player.UserId
+		local row = Instance.new("Frame")
+		row.Name = "Row" .. i
 		row.LayoutOrder = i
-		row.TextXAlignment = Enum.TextXAlignment.Left
-		row.Text = string.format("%s   %s   %d", ordinal(entry.place), entry.name, entry.score)
-		row.TextColor3 = placeColors[entry.place] or Color3.new(1, 1, 1)
+		row.Size = UDim2.new(1, 0, 0, 40)
+		row.BackgroundColor3 = ui.Chip
+		row.BackgroundTransparency = if own then 0.35 else 1
+		corner(row, UDim.new(0, 10))
+		row.Parent = panel
+		local rowPad = Instance.new("UIPadding")
+		rowPad.PaddingLeft = UDim.new(0, 6)
+		rowPad.PaddingRight = UDim.new(0, 10)
+		rowPad.Parent = row
+		local chip = Instance.new("TextLabel")
+		chip.Name = "Place"
+		chip.AnchorPoint = Vector2.new(0, 0.5)
+		chip.Position = UDim2.fromScale(0, 0.5)
+		chip.Size = UDim2.fromOffset(56, 30)
+		chip.BackgroundColor3 = placeColors[entry.place] or ui.Chip
+		chip.Font = ui.Font
+		chip.TextSize = 20
+		chip.TextColor3 = ui.Ink
+		chip.Text = ordinal(entry.place)
+		corner(chip, UDim.new(0, 8))
+		chip.Parent = row
+		local name = Instance.new("TextLabel")
+		name.Name = "Name"
+		name.Position = UDim2.fromOffset(70, 0)
+		name.Size = UDim2.new(1, -150, 1, 0)
+		name.BackgroundTransparency = 1
+		name.Font = ui.Font
+		name.TextSize = 22
+		name.TextColor3 = ui.Ink
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextTruncate = Enum.TextTruncate.AtEnd
+		name.Text = entry.name
+		name.Parent = row
+		local score = Instance.new("TextLabel")
+		score.Name = "Score"
+		score.AnchorPoint = Vector2.new(1, 0)
+		score.Position = UDim2.new(1, -38, 0, 0)
+		score.Size = UDim2.new(0, 60, 1, 0)
+		score.BackgroundTransparency = 1
+		score.Font = ui.Font
+		score.TextSize = 24
+		score.TextColor3 = ui.Ink
+		score.TextXAlignment = Enum.TextXAlignment.Right
+		score.Text = tostring(entry.score)
+		score.Parent = row
+		local icon = dot(row, UDim2.fromOffset(28, 22), UDim2.new(1, 0, 0.5, 0), Vector2.new(1, 0.5), ui.Purple, UDim.new(0.5, 0))
+		icon.Name = "Blob"
+		dot(icon, UDim2.fromOffset(4, 7), UDim2.fromScale(0.36, 0.45), Vector2.new(0.5, 0.5), Color3.new(1, 1, 1), UDim.new(1, 0))
+		dot(icon, UDim2.fromOffset(4, 7), UDim2.fromScale(0.64, 0.45), Vector2.new(0.5, 0.5), Color3.new(1, 1, 1), UDim.new(1, 0))
 	end
 end
 
@@ -153,22 +331,24 @@ RunService.RenderStepped:Connect(function()
 	local left = if typeof(endsAt) == "number" and endsAt > 0
 		then math.max(0, math.ceil(endsAt - workspace:GetServerTimeNow()))
 		else nil
+	local text = ""
 	if state == "Lobby" then
 		local round = workspace:GetAttribute("Round")
 		local rounds = workspace:GetAttribute("Rounds")
 		local roundText = if typeof(round) == "number" and typeof(rounds) == "number"
 			then string.format("Round %d of %d", round, rounds)
 			else "Round"
-		status.Text = if left then roundText else "Waiting for players"
+		text = if left then roundText else "Waiting for players"
 	elseif state == "Play" then
-		status.Text = if left then string.format("%d:%02d", left // 60, left % 60) else ""
+		text = if left then string.format("%d:%02d", left // 60, left % 60) else ""
 	elseif state == "Results" then
-		status.Text = if left then "Next match in " .. left else ""
-	else
-		status.Text = ""
+		text = if left then "Next match in " .. left else ""
 	end
-	notice.Visible = state == "Play" and player:GetAttribute("InRound") ~= true
-	held.Visible = state ~= "Lobby"
+	status.Text = text
+	status.TextSize = if string.find(text, "^%d+:%d+$") then 30 else 22
+	timerPill.Visible = text ~= ""
+	noticePill.Visible = state == "Play" and player:GetAttribute("InRound") ~= true
+	blobPill.Visible = state ~= "Lobby"
 	if resultsShownAt > 0 and os.clock() >= resultsShownAt then
 		resultsShownAt = 0
 		panel.Visible = state == "Results"
@@ -260,7 +440,8 @@ local ownLast = 0
 local function updateHeld()
 	local value = blobsValue(player)
 	local count = if value then value.Value else 0
-	held.Text = "Blobs: " .. count
+	held.Text = tostring(count)
+	heldWord.Text = if count == 1 then "Blob" else "Blobs"
 	if count > ownLast then
 		bump(held)
 	end

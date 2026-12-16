@@ -33,12 +33,12 @@ local function roundPlayers(): { Player }
 	return list
 end
 
-local function standings(): { { name: string, score: number, place: number } }
+local function standings(): { { name: string, userId: number, score: number, place: number } }
 	local list = {}
 	for _, player in Players:GetPlayers() do
 		local total = player:GetAttribute("MatchBlobs")
 		if typeof(total) == "number" then
-			table.insert(list, { name = player.DisplayName, score = total, place = 0 })
+			table.insert(list, { name = player.DisplayName, userId = player.UserId, score = total, place = 0 })
 		end
 	end
 	table.sort(list, function(a, b)

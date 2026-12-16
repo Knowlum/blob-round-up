@@ -180,6 +180,32 @@ Config.RoundFX = {
 	ResultsDelay = 2.1,
 }
 
+Config.UI = {
+	Font = Enum.Font.FredokaOne,
+	Cream = Color3.fromRGB(255, 250, 240),
+	Border = Color3.fromRGB(180, 140, 235),
+	Purple = Color3.fromRGB(140, 60, 220),
+	Ink = Color3.fromRGB(60, 25, 85),
+	Chip = Color3.fromRGB(228, 214, 255),
+	Button = Color3.fromRGB(100, 20, 140),
+	Gold = Color3.fromRGB(250, 200, 40),
+	Silver = Color3.fromRGB(222, 224, 235),
+	Bronze = Color3.fromRGB(242, 178, 125),
+	ButtonText = Color3.new(1, 1, 1),
+	BorderThickness = 2.5,
+	PillHeight = 42,
+	PillGap = 10,
+	TopbarHeight = 58,
+	HelpButtonSize = 44,
+	EdgeMargin = 12,
+	CardWidth = 560,
+	CardReferenceHeight = 610,
+	CardMinScale = 0.6,
+	CardMaxScale = 2,
+	CardMargin = 12,
+	ResultsWidth = 400,
+}
+
 Config.Round = {
 	MinPlayers = 1,
 	LobbyCountdown = 6.5,
