@@ -1,4 +1,5 @@
 --!strict
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -160,6 +161,11 @@ RunService.RenderStepped:Connect(function()
 	for _, player in Players:GetPlayers() do
 		blink(player, player.Character, hidden)
 	end
+	for _, dummy in CollectionService:GetTagged("BonkDummy") do
+		if dummy:IsA("Model") then
+			blink(dummy, dummy, hidden)
+		end
+	end
 	for character in blinking do
 		if not character.Parent then
 			blinking[character] = nil
@@ -176,6 +182,18 @@ local function watchPlayer(player: Player)
 		setStars(player)
 	end)
 	setStars(player)
+end
+
+local function watchDummy(dummy: Instance)
+	dummy:GetAttributeChangedSignal("Stunned"):Connect(function()
+		setStars(dummy)
+	end)
+	setStars(dummy)
+end
+
+CollectionService:GetInstanceAddedSignal("BonkDummy"):Connect(watchDummy)
+for _, dummy in CollectionService:GetTagged("BonkDummy") do
+	watchDummy(dummy)
 end
 
 Players.PlayerAdded:Connect(watchPlayer)

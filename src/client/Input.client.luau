@@ -1,5 +1,6 @@
 --!strict
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -111,6 +112,9 @@ local function predictMode(): string
 		if other ~= player then
 			table.insert(candidates, { subject = other :: Instance, model = other.Character })
 		end
+	end
+	for _, dummy in CollectionService:GetTagged("BonkDummy") do
+		table.insert(candidates, { subject = dummy, model = dummy })
 	end
 	for _, candidate in candidates do
 		local model = candidate.model

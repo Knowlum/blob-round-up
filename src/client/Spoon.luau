@@ -16,6 +16,8 @@ type Visual = {
 	mace: Model,
 	maceHandle: Part,
 	maceHead: Part,
+	spoonMesh: MeshPart?,
+	maceMesh: MeshPart?,
 	parts: { BasePart },
 }
 
@@ -44,6 +46,19 @@ local bonkShrinkStart = bonkSweepEnd + swing.HoldTime
 local bonkLength = bonkShrinkStart + swing.ShrinkTime
 local overheadStart = math.rad(overhead.StartPitchDeg)
 local overheadEnd = math.rad(overhead.EndPitchDeg)
+
+local toolModels = ReplicatedStorage:FindFirstChild("ToolModels")
+local spoonTurn = CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(0, math.rad(-90), 0)
+local maceTurn = CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(0, math.rad(90), 0)
+
+local function template(name: string): MeshPart?
+	local holder = toolModels and toolModels:FindFirstChild(name)
+	local mesh = holder and holder:FindFirstChildWhichIsA("MeshPart", true)
+	return mesh
+end
+
+local spoonTemplate = template("MP_Spoon")
+local maceTemplate = template("MP_Mallet")
 
 local visuals: { [Player]: Visual } = {}
 local startedAt: { [Player]: number } = {}
@@ -99,6 +114,31 @@ local function newVisual(player: Player): Visual
 	maceHead.Parent = maceModel
 	local parts: { BasePart } = { handle, bowl, maceHandle, maceHead }
 
+	local function meshFrom(source: MeshPart?, parent: Model): MeshPart?
+		if not source then
+			return nil
+		end
+		local mesh = source:Clone()
+		mesh.Anchored = true
+		mesh.CanCollide = false
+		mesh.CanQuery = false
+		mesh.CanTouch = false
+		mesh.CastShadow = true
+		mesh.Parent = parent
+		table.insert(parts, mesh)
+		return mesh
+	end
+	local spoonMesh = meshFrom(spoonTemplate, spoon)
+	if spoonMesh then
+		handle.Parent = nil
+		bowl.Parent = nil
+	end
+	local maceMesh = meshFrom(maceTemplate, maceModel)
+	if maceMesh then
+		maceHandle.Parent = nil
+		maceHead.Parent = nil
+	end
+
 	model.Parent = folder
 	return {
 		model = model,
@@ -108,6 +148,8 @@ local function newVisual(player: Player): Visual
 		mace = maceModel,
 		maceHandle = maceHandle,
 		maceHead = maceHead,
+		spoonMesh = spoonMesh,
+		maceMesh = maceMesh,
 		parts = parts,
 	}
 end
@@ -117,7 +159,18 @@ local function show(visual: Visual, which: string)
 	visual.mace.Parent = if which == "mace" then visual.model else nil
 end
 
+local function placeMesh(mesh: MeshPart, source: MeshPart, turn: CFrame, grip: CFrame, scale: number)
+	local size = source.Size * scale
+	mesh.Size = size
+	mesh.CFrame = grip * CFrame.new(0, 0, -size.X / 2) * turn
+end
+
 local function placeMace(visual: Visual, grip: CFrame, scale: number)
+	local maceMesh = visual.maceMesh
+	if maceMesh and maceTemplate then
+		placeMesh(maceMesh, maceTemplate, maceTurn, grip, scale)
+		return
+	end
 	local handleLength = mace.HandleLength * scale
 	local thickness = mace.HandleThickness * scale
 	local diameter = mace.HeadDiameter * scale
@@ -129,6 +182,11 @@ local function placeMace(visual: Visual, grip: CFrame, scale: number)
 end
 
 local function place(visual: Visual, grip: CFrame, scale: number)
+	local spoonMesh = visual.spoonMesh
+	if spoonMesh and spoonTemplate then
+		placeMesh(spoonMesh, spoonTemplate, spoonTurn, grip, scale)
+		return
+	end
 	local handleLength = look.HandleLength * scale
 	local thickness = look.HandleThickness * scale
 	local bowlLength = look.BowlLength * scale

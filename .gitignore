@@ -4,3 +4,7 @@
 Handoffs/
 *.pdf
 __pycache__/
+3D/blend/
+3D/export/
+3D/refs/
+*.blend1
