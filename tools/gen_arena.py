@@ -10,8 +10,6 @@ DOOR_ANGLES_DEG = [270, 30, 150]
 UNIT = 4.0
 
 YOGURT = [0.89, 0.77, 0.64]
-SWIRL_LIGHT = [0.9, 0.81, 0.7]
-SWIRL_DARK = [0.85, 0.71, 0.57]
 BOWL = [0.88, 0.79, 0.68]
 BOWL_RIM = [0.88, 0.8, 0.7]
 BOWL_OUTSIDE = [0.82, 0.74, 0.64]
@@ -139,33 +137,6 @@ def bowl(radius):
     return floor, model("Bowl", [base, foot] + rim), model("Walls", walls), doors
 
 
-def swirls(radius):
-    out = []
-    arms = 3
-    steps = 26
-    for arm in range(arms):
-        start = arm * 2 * math.pi / arms + 0.4
-        pts = []
-        for i in range(steps + 1):
-            t = i / steps
-            rr = 2.5 + t * (radius - 4.5)
-            th = start + t * 1.55 * math.pi
-            pts.append((rr * math.cos(th), rr * math.sin(th), t))
-        for i in range(steps):
-            x0, z0, t0 = pts[i]
-            x1, z1, _ = pts[i + 1]
-            dx, dz = x1 - x0, z1 - z0
-            length = math.hypot(dx, dz)
-            a = math.atan2(-dx / length, dz / length)
-            width = 1.0 + 2.6 * math.sin(math.pi * min(1.0, t0 * 1.1))
-            nx, nz = -dz / length, dx / length
-            mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
-            out.append(part(f"Swirl{arm}_{i:02d}", [length + 0.35, 0.04, width], [mx, 0.02, mz], SWIRL_LIGHT, yaw(a), **VISUAL))
-            off = width / 2 + 0.55
-            out.append(part(f"SwirlEdge{arm}_{i:02d}", [length + 0.35, 0.03, 1.1], [mx + nx * off, 0.015, mz + nz * off], SWIRL_DARK, yaw(a), **VISUAL))
-    return model("Swirls", out)
-
-
 def hitbox(name, size, pos, rot=IDENTITY):
     return part(name, size, pos, HITBOX_COLOR, rot, **HITBOX)
 
@@ -250,7 +221,6 @@ def build():
         "children": [
             floor,
             bowl_model,
-            swirls(radius),
             walls,
             doors,
             spawn,

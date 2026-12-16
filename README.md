@@ -67,4 +67,4 @@ Open the place in Roblox Studio and press Play, or run `rojo serve` and connect 
 
 The arena is generated: edit `tools/gen_arena.py` and run `python tools/gen_arena.py` to rewrite `src/workspace/Arena.model.json`.
 
-The art meshes (fruit and shortbread props, spoon and mallet) are uploaded Roblox assets kept in the published place, in `Workspace.PropModels` and `ReplicatedStorage.ToolModels`. The repo holds their invisible hitboxes; a place built from the repo alone shows the hitboxes only and falls back to the part-built spoon and mallet.
+The art meshes (yogurt floor, fruit and shortbread props, spoon and mallet) are uploaded Roblox assets kept in the published place, in `Workspace.PropModels` and `ReplicatedStorage.ToolModels`. The repo holds the arena collision and the props' invisible hitboxes; a place built from the repo alone shows a plain yogurt-coloured floor, the hitboxes only, and the part-built spoon and mallet.
