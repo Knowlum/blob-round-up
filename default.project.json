@@ -29,6 +29,12 @@
         },
         "Ready": {
           "$className": "RemoteEvent"
+        },
+        "LobbyReady": {
+          "$className": "RemoteEvent"
+        },
+        "StartMatch": {
+          "$className": "RemoteEvent"
         }
       }
     },

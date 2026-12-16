@@ -7,15 +7,10 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Sounds = require(script.Parent:WaitForChild("Sounds"))
+local Rules = require(script.Parent:WaitForChild("Rules"))
 
 local player = Players.LocalPlayer
 local ui = Config.UI
-
-local controls = {
-	[Enum.PreferredInput.KeyboardAndMouse] = { move = "WASD or arrow keys", catch = "Space or left click" },
-	[Enum.PreferredInput.Gamepad] = { move = "Left stick", catch = "X button" },
-	[Enum.PreferredInput.Touch] = { move = "Thumbstick", catch = "Swing button" },
-}
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Help"
@@ -81,61 +76,7 @@ local title = text("Title", card, 1, 40, ui.Purple)
 title.Text = "Blob Round-Up"
 text("Goal", card, 2, 20, ui.Ink).Text = "Catch the most blobs before time runs out."
 
-local rows = Instance.new("Frame")
-rows.Name = "Rows"
-rows.LayoutOrder = 3
-rows.Size = UDim2.fromOffset(0, 0)
-rows.AutomaticSize = Enum.AutomaticSize.XY
-rows.BackgroundTransparency = 1
-rows.Parent = card
-
-local rowsLayout = Instance.new("UIListLayout")
-rowsLayout.SortOrder = Enum.SortOrder.LayoutOrder
-rowsLayout.Padding = UDim.new(0, 5)
-rowsLayout.Parent = rows
-
-local function row(name: string, order: number): TextLabel
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.LayoutOrder = order
-	frame.Size = UDim2.fromOffset(0, 28)
-	frame.AutomaticSize = Enum.AutomaticSize.X
-	frame.BackgroundTransparency = 1
-	frame.Parent = rows
-	local line = Instance.new("UIListLayout")
-	line.FillDirection = Enum.FillDirection.Horizontal
-	line.VerticalAlignment = Enum.VerticalAlignment.Center
-	line.SortOrder = Enum.SortOrder.LayoutOrder
-	line.Padding = UDim.new(0, 14)
-	line.Parent = frame
-	local chip = Instance.new("TextLabel")
-	chip.Name = "Chip"
-	chip.LayoutOrder = 1
-	chip.Size = UDim2.fromOffset(72, 28)
-	chip.BackgroundColor3 = ui.Chip
-	chip.Font = ui.Font
-	chip.TextSize = 20
-	chip.TextColor3 = ui.Purple
-	chip.Text = name
-	corner(chip, UDim.new(0, 6))
-	chip.Parent = frame
-	local detail = Instance.new("TextLabel")
-	detail.Name = "Detail"
-	detail.LayoutOrder = 2
-	detail.Size = UDim2.new(0, 0, 1, 0)
-	detail.AutomaticSize = Enum.AutomaticSize.X
-	detail.BackgroundTransparency = 1
-	detail.Font = ui.Font
-	detail.TextSize = 20
-	detail.TextColor3 = ui.Ink
-	detail.TextXAlignment = Enum.TextXAlignment.Left
-	detail.Parent = frame
-	return detail
-end
-
-local moveLine = row("Move", 1)
-local catchLine = row("Catch", 2)
-row("Bonk", 3).Text = "Swing at another player to steal blobs."
+Rules.build(card, 3)
 
 local play = Instance.new("TextButton")
 play.Name = "Play"
@@ -184,18 +125,29 @@ workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
 watchCamera()
 
 local function updateControls()
-	local set = controls[UserInputService.PreferredInput] or controls[Enum.PreferredInput.KeyboardAndMouse]
-	moveLine.Text = set.move
-	catchLine.Text = set.catch
 	if card.Visible and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		GuiService.SelectedObject = play
 	end
 end
 
+local open = false
+
+local function inLobby(): boolean
+	return workspace:GetAttribute("RoundState") == "Lobby"
+end
+
+local function refresh()
+	card.Visible = open and not inLobby()
+	reopen.Visible = not open and not inLobby()
+	if not card.Visible and GuiService.SelectedObject == play then
+		GuiService.SelectedObject = nil
+	end
+end
+
 local function show(visible: boolean)
-	card.Visible = visible
-	reopen.Visible = not visible
-	if visible then
+	open = visible and not inLobby()
+	refresh()
+	if card.Visible then
 		Sounds.open()
 		updateControls()
 	elseif GuiService.SelectedObject == play then
@@ -215,4 +167,10 @@ end)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateControls)
 
 gui.Parent = player:WaitForChild("PlayerGui")
-show(not (RunService:IsStudio() and workspace:GetAttribute("SkipHelpCard") == true))
+workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
+	if inLobby() then
+		open = false
+	end
+	refresh()
+end)
+show(not inLobby() and not (RunService:IsStudio() and workspace:GetAttribute("SkipHelpCard") == true))

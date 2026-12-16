@@ -9,13 +9,29 @@ local BlobAI = require(script.Parent:WaitForChild("BlobAI"))
 local Doors = require(script.Parent:WaitForChild("Doors"))
 
 local cfg = Config.Round
-local readyEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Ready") :: RemoteEvent
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local readyEvent = remotes:WaitForChild("Ready") :: RemoteEvent
+local lobbyReadyEvent = remotes:WaitForChild("LobbyReady") :: RemoteEvent
+local startEvent = remotes:WaitForChild("StartMatch") :: RemoteEvent
 local resultsShownAt = math.huge
 local ready = false
+local starting = false
 
 readyEvent.OnServerEvent:Connect(function()
 	if workspace:GetAttribute("RoundState") == "Results" and os.clock() >= resultsShownAt then
 		ready = true
+	end
+end)
+
+lobbyReadyEvent.OnServerEvent:Connect(function(player: Player, value: any)
+	if workspace:GetAttribute("RoundState") == "Lobby" and typeof(value) == "boolean" then
+		player:SetAttribute("LobbyReady", value)
+	end
+end)
+
+startEvent.OnServerEvent:Connect(function()
+	if workspace:GetAttribute("RoundState") == "Lobby" then
+		starting = true
 	end
 end)
 
@@ -66,21 +82,33 @@ local function standings(): { { name: string, userId: number, score: number, pla
 	return list
 end
 
-local function lobby(extra: number)
-	local countdown = cfg.LobbyCountdown + extra
+local function lobby()
 	BlobAI.clear()
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("LobbyReady", false)
+	end
+	starting = false
 	setState("Lobby")
+	while not starting do
+		task.wait(0.1)
+	end
+end
+
+local function countdown(extra: number)
+	local length = cfg.LobbyCountdown + extra
+	BlobAI.clear()
+	setState("Countdown")
 	while true do
 		while not enoughPlayers() do
 			task.wait(0.5)
 		end
-		setState("Lobby", countdown)
-		local endsAt = now() + countdown
+		setState("Countdown", length)
+		local endsAt = now() + length
 		local ready = true
 		while now() < endsAt do
 			if not enoughPlayers() then
 				ready = false
-				setState("Lobby")
+				setState("Countdown")
 				break
 			end
 			task.wait(0.1)
@@ -151,9 +179,11 @@ local function match()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute("MatchBlobs", nil)
 	end
+	workspace:SetAttribute("Round", 1)
+	lobby()
 	for round = 1, cfg.RoundsPerMatch do
 		workspace:SetAttribute("Round", round)
-		lobby(if round > 1 then cfg.BetweenRounds else 0)
+		countdown(if round > 1 then cfg.BetweenRounds else 0)
 		play()
 		endRound()
 	end

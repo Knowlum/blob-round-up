@@ -276,12 +276,51 @@ Config.Music = {
 	WinnerVolume = 0.5,
 	ResultsLoop = "rbxassetid://1840434670",
 	ResultsLoopVolume = 0.3,
+	Lobby = "rbxassetid://122649512416452",
+	LobbyVolume = 0.3,
 	Ambience = "rbxassetid://9112833822",
 	AmbienceVolume = 0.12,
 	GameplayVolume = 0.315,
 	LeaderboardVolume = 0.45,
 	FadeIn = 0.4,
 	FadeOut = 0.8,
+}
+
+Config.Lobby = {
+	Title = "Blob Round-Up",
+	Subtitle = "Lobby",
+	Story = "The yogurt blobs escaped from their flavor rooms!",
+	Goal = "Catch the most blobs to win a yogurt!",
+	Waiting = "Waiting...",
+	StartText = "Start Match",
+	DimTransparency = 0.35,
+	FadeTime = 0.35,
+	Width = 480,
+	SectionTransparency = 0.45,
+	RowHeight = 38,
+	ScreenFill = 0.94,
+	TitleColor = Color3.fromRGB(255, 200, 60),
+	ToggleOn = Color3.fromRGB(90, 200, 110),
+	ToggleOff = Color3.fromRGB(200, 195, 210),
+	Muted = Color3.fromRGB(165, 150, 180),
+}
+
+Config.Trophy = {
+	Word = "Winner",
+	Size = 160,
+	Overlap = 30,
+	SpinSeconds = 4,
+	RayCount = 14,
+	RayWidth = 26,
+	RayLength = 190,
+	RaySeconds = 9,
+	RayColor = Color3.fromRGB(255, 200, 50),
+	RayTransparency = 0.05,
+	PopTime = 0.45,
+	CameraDistance = 2.6,
+	CameraFieldOfView = 30,
+	CameraTiltDeg = 12,
+	WordSize = 46,
 }
 
 Config.Round = {

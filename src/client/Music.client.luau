@@ -39,6 +39,7 @@ end
 local leaderboard = track("Leaderboard", cfg.Leaderboard, false)
 local winner = track("Winner", cfg.Winner, false)
 local resultsLoop = track("ResultsLoop", cfg.ResultsLoop, true)
+local lobby = track("Lobby", cfg.Lobby, true)
 local ambience = track("Ambience", cfg.Ambience, true)
 ambience.Volume = cfg.AmbienceVolume
 ambience:Play()
@@ -113,6 +114,13 @@ end
 local function onState()
 	local state = workspace:GetAttribute("RoundState")
 	leaderboardToken += 1
+	if state == "Lobby" then
+		if not lobby.IsPlaying then
+			start(lobby, cfg.LobbyVolume)
+		end
+	else
+		fadeOut(lobby)
+	end
 	if state == "Play" then
 		startGameplay()
 	elseif state == "Results" then

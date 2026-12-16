@@ -213,7 +213,7 @@ RunService.RenderStepped:Connect(function()
 		if lastState == "Play" then
 			playRoundEnd()
 		end
-		if state == "Play" and lastState == "Lobby" and stage ~= "" then
+		if state == "Play" and lastState == "Countdown" and stage ~= "" then
 			stage = "go"
 			showCount("Go!")
 			task.delay(fx.GoHold, function()
@@ -240,7 +240,7 @@ RunService.RenderStepped:Connect(function()
 		setBorder(0)
 	end
 
-	if state == "Lobby" and left and typeof(endsAt) == "number" then
+	if state == "Countdown" and left and typeof(endsAt) == "number" then
 		if countdownKey ~= endsAt then
 			countdownKey = endsAt
 			stage = ""

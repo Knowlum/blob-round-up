@@ -32,6 +32,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "HUD"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
 local function corner(parent: Instance, radius: UDim)
 	local round = Instance.new("UICorner")
@@ -154,24 +155,147 @@ end
 GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeBar)
 placeBar()
 
+local trophyCfg = Config.Trophy
+
+local stack = Instance.new("Frame")
+stack.Name = "ResultsStack"
+stack.AnchorPoint = Vector2.new(0.5, 0.5)
+stack.Position = UDim2.fromScale(0.5, 0.5)
+stack.Size = UDim2.fromOffset(ui.ResultsWidth, 0)
+stack.AutomaticSize = Enum.AutomaticSize.Y
+stack.BackgroundTransparency = 1
+stack.Visible = false
+stack.Parent = gui
+
+local stackLayout = Instance.new("UIListLayout")
+stackLayout.SortOrder = Enum.SortOrder.LayoutOrder
+stackLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+stackLayout.Padding = UDim.new(0, -trophyCfg.Overlap)
+stackLayout.Parent = stack
+
+local trophy = Instance.new("Frame")
+trophy.Name = "Trophy"
+trophy.LayoutOrder = 1
+trophy.ZIndex = 2
+trophy.Size = UDim2.fromOffset(ui.ResultsWidth, trophyCfg.WordSize + trophyCfg.Size)
+trophy.BackgroundTransparency = 1
+trophy.Visible = false
+trophy.Parent = stack
+
+local trophyScale = Instance.new("UIScale")
+trophyScale.Parent = trophy
+
+local burst = Instance.new("Frame")
+burst.Name = "Burst"
+burst.AnchorPoint = Vector2.new(0.5, 0.5)
+burst.Size = UDim2.fromOffset(trophyCfg.RayLength * 2, trophyCfg.RayLength * 2)
+burst.BackgroundTransparency = 1
+burst.ZIndex = 0
+burst.Visible = false
+burst.Parent = gui
+
+local burstScale = Instance.new("UIScale")
+burstScale.Parent = burst
+
+for i = 1, trophyCfg.RayCount do
+	local holder = Instance.new("Frame")
+	holder.Name = "Ray" .. i
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.fromScale(0.5, 0.5)
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.Rotation = (i - 1) * 360 / trophyCfg.RayCount
+	holder.BackgroundTransparency = 1
+	holder.Parent = burst
+	local ray = Instance.new("Frame")
+	ray.Name = "Beam"
+	ray.AnchorPoint = Vector2.new(0.5, 1)
+	ray.Position = UDim2.fromScale(0.5, 0.5)
+	local long = i % 2 == 1
+	ray.Size = UDim2.fromOffset(if long then trophyCfg.RayWidth else trophyCfg.RayWidth * 0.6, if long then trophyCfg.RayLength else trophyCfg.RayLength * 0.75)
+	ray.BackgroundColor3 = trophyCfg.RayColor
+	ray.BorderSizePixel = 0
+	corner(ray, UDim.new(0.5, 0))
+	local fade = Instance.new("UIGradient")
+	fade.Rotation = 90
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.75, trophyCfg.RayTransparency),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fade.Parent = ray
+	ray.Parent = holder
+end
+
+local vase = Instance.new("ViewportFrame")
+vase.Name = "Vase"
+vase.AnchorPoint = Vector2.new(0.5, 0)
+vase.Position = UDim2.new(0.5, 0, 0, trophyCfg.WordSize)
+vase.Size = UDim2.fromOffset(trophyCfg.Size, trophyCfg.Size)
+vase.BackgroundTransparency = 1
+vase.Ambient = Color3.fromRGB(200, 200, 200)
+vase.LightColor = Color3.fromRGB(255, 250, 235)
+vase.LightDirection = Vector3.new(-1, -1, -1)
+vase.Parent = trophy
+
+local vaseCamera = Instance.new("Camera")
+vaseCamera.FieldOfView = trophyCfg.CameraFieldOfView
+vaseCamera.Parent = vase
+vase.CurrentCamera = vaseCamera
+
+local vasePart: BasePart? = nil
+task.spawn(function()
+	local scene = workspace:WaitForChild("SceneModels", 30)
+	local model = scene and scene:WaitForChild("MP_YogurtCup", 30)
+	local source = model and model:FindFirstChildWhichIsA("BasePart", true)
+	if not source then
+		return
+	end
+	local part = source:Clone()
+	for _, child in part:GetChildren() do
+		if not child:IsA("SurfaceAppearance") then
+			child:Destroy()
+		end
+	end
+	part.Anchored = true
+	part.CFrame = CFrame.new()
+	part.Parent = vase
+	vasePart = part
+	local reach = math.max(part.Size.X, part.Size.Y, part.Size.Z) * trophyCfg.CameraDistance
+	local tilt = math.rad(trophyCfg.CameraTiltDeg)
+	vaseCamera.CFrame = CFrame.lookAt(Vector3.new(0, math.sin(tilt) * reach, math.cos(tilt) * reach), Vector3.zero)
+end)
+
+local word = Instance.new("TextLabel")
+word.Name = "Word"
+word.Size = UDim2.new(1, 0, 0, trophyCfg.WordSize)
+word.BackgroundTransparency = 1
+word.Font = ui.Font
+word.TextSize = trophyCfg.WordSize
+word.TextColor3 = Config.Lobby.TitleColor
+word.Text = trophyCfg.Word
+local wordStroke = Instance.new("UIStroke")
+wordStroke.Color = ui.Ink
+wordStroke.Thickness = 3
+wordStroke.Parent = word
+word.Parent = trophy
+
 local panel = Instance.new("Frame")
 panel.Name = "Results"
-panel.AnchorPoint = Vector2.new(0.5, 0.5)
-panel.Position = UDim2.fromScale(0.5, 0.5)
+panel.LayoutOrder = 2
+panel.ZIndex = 1
 panel.Size = UDim2.fromOffset(ui.ResultsWidth, 0)
 panel.AutomaticSize = Enum.AutomaticSize.Y
 panel.BackgroundColor3 = ui.Cream
-panel.Visible = false
 corner(panel, UDim.new(0, 22))
 local panelStroke = Instance.new("UIStroke")
 panelStroke.Color = ui.Border
 panelStroke.Thickness = ui.BorderThickness
 panelStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 panelStroke.Parent = panel
-panel.Parent = gui
+panel.Parent = stack
 
 local panelScale = Instance.new("UIScale")
-panelScale.Parent = panel
+panelScale.Parent = stack
 
 local panelPadding = Instance.new("UIPadding")
 panelPadding.PaddingTop = UDim.new(0, 10)
@@ -205,7 +329,7 @@ readyButton.BackgroundColor3 = ui.Button
 readyButton.Font = ui.Font
 readyButton.TextSize = 28
 readyButton.TextColor3 = ui.ButtonText
-readyButton.Text = "Ready"
+readyButton.Text = "Back to Lobby"
 corner(readyButton, UDim.new(0, 14))
 readyButton.Parent = panel
 
@@ -218,14 +342,14 @@ readyButton.Activated:Connect(function()
 	Sounds.click()
 	readyButton.Active = false
 	readyButton.AutoButtonColor = false
-	readyButton.Text = "Starting..."
+	readyButton.Text = "Returning..."
 	readyEvent:FireServer()
 end)
 
 local function resetReady()
 	readyButton.Active = true
 	readyButton.AutoButtonColor = true
-	readyButton.Text = "Ready"
+	readyButton.Text = "Back to Lobby"
 end
 
 local function scalePanel()
@@ -267,7 +391,10 @@ local function ordinal(n: number): string
 	return n .. "th"
 end
 
+local ownWon = false
+
 local function showResults()
+	ownWon = false
 	for _, child in panel:GetChildren() do
 		if child:IsA("Frame") then
 		child:Destroy()
@@ -285,6 +412,9 @@ local function showResults()
 	end
 	for i, entry in list do
 		local own = entry.userId == player.UserId
+		if own and entry.place == 1 then
+			ownWon = true
+		end
 		local row = Instance.new("Frame")
 		row.Name = "Row" .. i
 		row.LayoutOrder = i
@@ -346,12 +476,14 @@ local function updateState()
 	local state = workspace:GetAttribute("RoundState")
 	if state == "Results" then
 		showResults()
-		if not panel.Visible and resultsShownAt == 0 then
+		if not stack.Visible and resultsShownAt == 0 then
 			resultsShownAt = os.clock() + Config.RoundFX.ResultsDelay
 		end
 	else
 		resultsShownAt = 0
-		panel.Visible = false
+		stack.Visible = false
+		trophy.Visible = false
+		burst.Visible = false
 	end
 end
 
@@ -366,7 +498,7 @@ RunService.RenderStepped:Connect(function()
 		then math.max(0, math.ceil(endsAt - workspace:GetServerTimeNow()))
 		else nil
 	local text = ""
-	if state == "Lobby" then
+	if state == "Countdown" then
 		local round = workspace:GetAttribute("Round")
 		local rounds = workspace:GetAttribute("Rounds")
 		local roundText = if typeof(round) == "number" and typeof(rounds) == "number"
@@ -382,18 +514,35 @@ RunService.RenderStepped:Connect(function()
 	status.TextSize = if string.find(text, "^%d+:%d+$") then 30 else 22
 	timerPill.Visible = text ~= ""
 	noticePill.Visible = state == "Play" and player:GetAttribute("InRound") ~= true
-	blobPill.Visible = state ~= "Lobby"
+	blobPill.Visible = state ~= "Countdown" and state ~= "Lobby"
 	if resultsShownAt > 0 and os.clock() >= resultsShownAt then
 		resultsShownAt = 0
-		panel.Visible = state == "Results"
-		if panel.Visible then
+		stack.Visible = state == "Results"
+		if stack.Visible then
+			trophy.Visible = ownWon
+			if ownWon then
+				trophyScale.Scale = 0
+				TweenService:Create(trophyScale, TweenInfo.new(trophyCfg.PopTime, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			end
 			resetReady()
 			if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 				GuiService.SelectedObject = readyButton
 			end
 		end
 	end
-	if not panel.Visible and GuiService.SelectedObject == readyButton then
+	burst.Visible = trophy.Visible and stack.Visible
+	if burst.Visible then
+		local t = os.clock()
+		local center = vase.AbsolutePosition + vase.AbsoluteSize / 2
+		burst.Position = UDim2.fromOffset(center.X, center.Y)
+		burstScale.Scale = panelScale.Scale * trophyScale.Scale
+		burst.Rotation = (t * 360 / trophyCfg.RaySeconds) % 360
+		local part = vasePart
+		if part then
+			part.CFrame = CFrame.Angles(0, (t * 2 * math.pi / trophyCfg.SpinSeconds) % (2 * math.pi), 0)
+		end
+	end
+	if not stack.Visible and GuiService.SelectedObject == readyButton then
 		GuiService.SelectedObject = nil
 	end
 end)
