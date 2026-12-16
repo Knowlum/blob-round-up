@@ -14,6 +14,12 @@ local controls = {
 
 local Rules = {}
 
+Rules.Bonk = "Swing at another player to steal blobs."
+
+function Rules.controls(): { move: string, catch: string }
+	return controls[UserInputService.PreferredInput] or controls[Enum.PreferredInput.KeyboardAndMouse]
+end
+
 function Rules.build(parent: Instance, order: number, textSize: number?): Frame
 	local size = textSize or 20
 	local rows = Instance.new("Frame")
@@ -71,10 +77,10 @@ function Rules.build(parent: Instance, order: number, textSize: number?): Frame
 
 	local moveLine = row("Move", 1)
 	local catchLine = row("Catch", 2)
-	row("Bonk", 3).Text = "Swing at another player to steal blobs."
+	row("Bonk", 3).Text = Rules.Bonk
 
 	local function update()
-		local set = controls[UserInputService.PreferredInput] or controls[Enum.PreferredInput.KeyboardAndMouse]
+		local set = Rules.controls()
 		moveLine.Text = set.move
 		catchLine.Text = set.catch
 	end

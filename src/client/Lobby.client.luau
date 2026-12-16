@@ -12,6 +12,8 @@ local Rules = require(script.Parent:WaitForChild("Rules"))
 local player = Players.LocalPlayer
 local ui = Config.UI
 local cfg = Config.Lobby
+local images = cfg.Images
+local slices = cfg.Slices
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local readyEvent = remotes:WaitForChild("LobbyReady") :: RemoteEvent
@@ -22,65 +24,44 @@ gui.Name = "Lobby"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.DisplayOrder = 20
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Enabled = false
 
-local function corner(parent: Instance, radius: UDim)
-	local round = Instance.new("UICorner")
-	round.CornerRadius = radius
-	round.Parent = parent
-end
-
-local function border(parent: Instance)
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = ui.Border
-	stroke.Thickness = ui.BorderThickness
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Parent = parent
-end
-
-local function list(parent: Instance, gap: number)
-	local layout = Instance.new("UIListLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Padding = UDim.new(0, gap)
-	layout.Parent = parent
-	return layout
-end
-
-local function pad(parent: Instance, vertical: number, horizontal: number)
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, vertical)
-	padding.PaddingBottom = UDim.new(0, vertical)
-	padding.PaddingLeft = UDim.new(0, horizontal)
-	padding.PaddingRight = UDim.new(0, horizontal)
-	padding.Parent = parent
-end
-
-local function text(name: string, parent: Instance, order: number, size: number, color: Color3): TextLabel
-	local label = Instance.new("TextLabel")
+local function image(name: string, parent: Instance, asset: string, position: UDim2, size: UDim2, slice: Rect?): ImageLabel
+	local label = Instance.new("ImageLabel")
 	label.Name = name
-	label.LayoutOrder = order
 	label.BackgroundTransparency = 1
-	label.Font = ui.Font
-	label.TextSize = size
-	label.TextColor3 = color
-	label.Size = UDim2.new(1, 0, 0, size + 6)
+	label.Image = asset
+	label.Position = position
+	label.Size = size
+	if slice then
+		label.ScaleType = Enum.ScaleType.Slice
+		label.SliceCenter = slice
+		label.SliceScale = cfg.SliceScale
+	else
+		label.ScaleType = Enum.ScaleType.Fit
+	end
 	label.Parent = parent
 	return label
 end
 
-local function section(name: string, parent: Instance, order: number, tinted: boolean): Frame
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.LayoutOrder = order
-	frame.Size = UDim2.new(1, 0, 0, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.BackgroundColor3 = ui.Chip
-	frame.BackgroundTransparency = if tinted then cfg.SectionTransparency else 1
-	corner(frame, UDim.new(0, 14))
-	frame.Parent = parent
-	return frame
+local function text(name: string, parent: Instance, value: string, size: number, color: Color3, position: UDim2, box: UDim2): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Name = name
+	label.BackgroundTransparency = 1
+	label.Font = ui.Font
+	label.TextSize = size
+	label.TextColor3 = color
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Text = value
+	label.Position = position
+	label.Size = box
+	label.Parent = parent
+	return label
 end
+
+local panelSize = cfg.PanelSize
+local titleSize = cfg.TitleSize
 
 local dim = Instance.new("Frame")
 dim.Name = "Dim"
@@ -94,151 +75,93 @@ local column = Instance.new("CanvasGroup")
 column.Name = "Column"
 column.AnchorPoint = Vector2.new(0.5, 0.5)
 column.Position = UDim2.fromScale(0.5, 0.5)
-column.Size = UDim2.fromOffset(cfg.Width, 0)
-column.AutomaticSize = Enum.AutomaticSize.Y
+column.Size = UDim2.fromOffset(panelSize.X, panelSize.Y + cfg.TitleRise)
 column.BackgroundTransparency = 1
 column.GroupTransparency = 1
 column.Parent = gui
-pad(column, 4, 4)
 
 local columnScale = Instance.new("UIScale")
 columnScale.Parent = column
 
-local body = Instance.new("Frame")
-body.Name = "Card"
-body.Size = UDim2.new(1, 0, 0, 0)
-body.AutomaticSize = Enum.AutomaticSize.Y
-body.BackgroundColor3 = ui.Cream
-corner(body, UDim.new(0, 24))
-border(body)
-body.Parent = column
-list(body, 8)
-local bodyPad = Instance.new("UIPadding")
-bodyPad.PaddingTop = UDim.new(0, 8)
-bodyPad.PaddingBottom = UDim.new(0, 18)
-bodyPad.PaddingLeft = UDim.new(0, 20)
-bodyPad.PaddingRight = UDim.new(0, 20)
-bodyPad.Parent = body
+local panel = image("Panel", column, images.Panel, UDim2.fromOffset(0, cfg.TitleRise), UDim2.fromOffset(panelSize.X, panelSize.Y), slices.Panel)
 
-local title = text("Title", body, 1, 48, ui.Purple)
-title.Text = cfg.Title
+local title = image("Title", column, images.Title, UDim2.fromOffset((panelSize.X - titleSize.X) / 2, 0), UDim2.fromOffset(titleSize.X, titleSize.Y))
+title.ZIndex = 2
 
-local subtitle = text("Subtitle", body, 2, 22, ui.Ink)
-subtitle.Text = cfg.Subtitle
-subtitle.Size = UDim2.new(1, 0, 0, 22)
+local left = 40
+local leftWidth = 440
+local right = 525
+local rightWidth = 505
+local top = 160
 
-local playersCard = section("Players", body, 3, false)
-list(playersCard, 4)
+text("Heading", panel, cfg.Heading, 46, cfg.Text, UDim2.fromOffset(left + 8, top), UDim2.fromOffset(300, 56))
+local count = text("Count", panel, "", 32, cfg.Text, UDim2.fromOffset(left, top + 4), UDim2.fromOffset(leftWidth - 30, 56))
+count.TextXAlignment = Enum.TextXAlignment.Right
 
-type Row = { frame: Frame, name: TextLabel, toggle: TextButton, knob: Frame, on: boolean?, owner: Player? }
-local rows: { Row } = {}
+local roster = Instance.new("Frame")
+roster.Name = "Roster"
+roster.Position = UDim2.fromOffset(left, top + 68)
+roster.Size = UDim2.fromOffset(leftWidth, 360)
+roster.BackgroundTransparency = 1
+roster.Parent = panel
+local rosterLayout = Instance.new("UIListLayout")
+rosterLayout.SortOrder = Enum.SortOrder.LayoutOrder
+rosterLayout.Padding = UDim.new(0, 9)
+rosterLayout.Parent = roster
 
-local function setToggle(row: Row, on: boolean, animate: boolean)
-	if row.on == on then
-		return
-	end
-	row.on = on
-	local goal = {
-		Position = if on then UDim2.new(1, -3, 0.5, 0) else UDim2.new(0, 3, 0.5, 0),
-		AnchorPoint = if on then Vector2.new(1, 0.5) else Vector2.new(0, 0.5),
-	}
-	local color = if on then cfg.ToggleOn else cfg.ToggleOff
-	if animate then
-		local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(row.knob, info, goal):Play()
-		TweenService:Create(row.toggle, info, { BackgroundColor3 = color }):Play()
-	else
-		row.knob.Position = goal.Position
-		row.knob.AnchorPoint = goal.AnchorPoint
-		row.toggle.BackgroundColor3 = color
-	end
+image("Divider", panel, images.Divider, UDim2.fromOffset(496, top + 20), UDim2.fromOffset(12, 350)).ScaleType = Enum.ScaleType.Stretch
+
+text("HowTo", panel, cfg.HowTo, 46, cfg.Text, UDim2.fromOffset(right + 10, top), UDim2.fromOffset(rightWidth, 56))
+
+local card = image("Story", panel, images.Instructions, UDim2.fromOffset(right, top + 68), UDim2.fromOffset(rightWidth, 112), slices.Instructions)
+local story = text("Text", card, cfg.Story, 26, cfg.Headline, UDim2.fromOffset(24, 0), UDim2.new(1, -40, 1, 0))
+story.TextWrapped = true
+
+local function controlRow(index: number, icon: string, iconSize: Vector2, chipText: string): (TextLabel, ImageLabel)
+	local y = top + 200 + (index - 1) * 64
+	local holder = Instance.new("Frame")
+	holder.Name = chipText
+	holder.Position = UDim2.fromOffset(right, y)
+	holder.Size = UDim2.fromOffset(rightWidth, 58)
+	holder.BackgroundTransparency = 1
+	holder.Parent = panel
+	local glyph = image("Icon", holder, icon, UDim2.fromOffset(52, 29), UDim2.fromOffset(iconSize.X, iconSize.Y))
+	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
+	local chip = image("Chip", holder, images.Chip, UDim2.fromOffset(118, 6), UDim2.fromOffset(104, 46), slices.Chip)
+	local chipLabel = text("Text", chip, chipText, 26, cfg.Headline, UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1))
+	chipLabel.TextXAlignment = Enum.TextXAlignment.Center
+	local detail = text("Detail", holder, "", 25, cfg.Text, UDim2.fromOffset(240, 0), UDim2.new(1, -240, 1, 0))
+	detail.TextWrapped = true
+	return detail, glyph
 end
 
-for i = 1, Config.Player.MaxPlayers do
-	local frame = Instance.new("Frame")
-	frame.Name = "Row" .. i
-	frame.LayoutOrder = i
-	frame.Size = UDim2.new(1, 0, 0, cfg.RowHeight)
-	frame.BackgroundColor3 = ui.Chip
-	frame.BackgroundTransparency = 1
-	corner(frame, UDim.new(0, 10))
-	frame.Parent = playersCard
-	local rowPad = Instance.new("UIPadding")
-	rowPad.PaddingLeft = UDim.new(0, 12)
-	rowPad.PaddingRight = UDim.new(0, 8)
-	rowPad.Parent = frame
+local moveLine, moveIcon = controlRow(1, images.Move, Vector2.new(96, 64), "Move")
+local catchLine, catchIcon = controlRow(2, images.Catch, Vector2.new(56, 56), "Catch")
+local bonkLine = controlRow(3, images.Bonk, Vector2.new(60, 60), "Bonk")
+bonkLine.Text = Rules.Bonk
 
-	local name = Instance.new("TextLabel")
-	name.Name = "Name"
-	name.Size = UDim2.new(1, -90, 1, 0)
-	name.BackgroundTransparency = 1
-	name.Font = ui.Font
-	name.TextSize = 22
-	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.TextTruncate = Enum.TextTruncate.AtEnd
-	name.Parent = frame
-
-	local toggle = Instance.new("TextButton")
-	toggle.Name = "Ready"
-	toggle.AnchorPoint = Vector2.new(1, 0.5)
-	toggle.Position = UDim2.fromScale(1, 0.5)
-	toggle.Size = UDim2.fromOffset(58, 30)
-	toggle.BackgroundColor3 = cfg.ToggleOff
-	toggle.AutoButtonColor = false
-	toggle.Text = ""
-	corner(toggle, UDim.new(1, 0))
-	toggle.Parent = frame
-
-	local knob = Instance.new("Frame")
-	knob.Name = "Knob"
-	knob.AnchorPoint = Vector2.new(0, 0.5)
-	knob.Position = UDim2.new(0, 3, 0.5, 0)
-	knob.Size = UDim2.fromOffset(24, 24)
-	knob.BackgroundColor3 = Color3.new(1, 1, 1)
-	corner(knob, UDim.new(1, 0))
-	knob.Parent = toggle
-
-	local row: Row = { frame = frame, name = name, toggle = toggle, knob = knob, on = nil, owner = nil }
-	setToggle(row, false, false)
-	table.insert(rows, row)
-
-	Sounds.hoverOn(toggle)
-	toggle.Activated:Connect(function()
-		if row.owner ~= player then
-			return
-		end
-		Sounds.click()
-		local value = not row.on
-		setToggle(row, value, true)
-		readyEvent:FireServer(value)
-	end)
+local function updateControls()
+	local set = Rules.controls()
+	moveLine.Text = set.move
+	catchLine.Text = set.catch
+	local keyboard = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+	moveIcon.Visible = keyboard
+	catchIcon.Visible = keyboard
 end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateControls)
+updateControls()
 
-local rulesCard = section("Rules", body, 4, true)
-pad(rulesCard, 10, 16)
-list(rulesCard, 2)
-text("Story", rulesCard, 1, 20, ui.Purple).Text = cfg.Story
-local goal = text("Goal", rulesCard, 2, 20, ui.Purple)
-goal.Text = cfg.Goal
-local gap = Instance.new("Frame")
-gap.Name = "Gap"
-gap.LayoutOrder = 3
-gap.Size = UDim2.fromOffset(0, 6)
-gap.BackgroundTransparency = 1
-gap.Parent = rulesCard
-Rules.build(rulesCard, 4, 18)
-
-local startButton = Instance.new("TextButton")
+local startButton = Instance.new("ImageButton")
 startButton.Name = "Start"
-startButton.LayoutOrder = 5
-startButton.Size = UDim2.fromOffset(256, 50)
-startButton.BackgroundColor3 = ui.Button
-startButton.Font = ui.Font
-startButton.TextSize = 30
-startButton.TextColor3 = ui.ButtonText
-startButton.Text = cfg.StartText
-corner(startButton, UDim.new(0, 14))
-startButton.Parent = body
+startButton.AnchorPoint = Vector2.new(0.5, 0)
+startButton.Position = UDim2.fromOffset(panelSize.X / 2, 552)
+startButton.Size = UDim2.fromOffset(cfg.StartSize.X, cfg.StartSize.Y)
+startButton.BackgroundTransparency = 1
+startButton.Image = images.Start
+startButton.ScaleType = Enum.ScaleType.Fit
+startButton.Parent = panel
+local startLabel = text("Text", startButton, cfg.StartText, 52, ui.ButtonText, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0.88, 0))
+startLabel.TextXAlignment = Enum.TextXAlignment.Center
 
 Sounds.hoverOn(startButton)
 startButton.Activated:Connect(function()
@@ -248,28 +171,115 @@ startButton.Activated:Connect(function()
 	Sounds.click()
 	startButton.Active = false
 	startButton.AutoButtonColor = false
-	startButton.Text = "Starting..."
+	startLabel.Text = "Starting..."
 	startEvent:FireServer()
 end)
 
+type Row = { frame: ImageLabel, avatar: ImageLabel, name: TextLabel, word: TextLabel, toggle: ImageButton, on: boolean, owner: Player? }
+local rows: { Row } = {}
+local headshots: { [number]: string } = {}
+
+local function setToggle(row: Row, on: boolean)
+	row.on = on
+	row.toggle.Image = if on then images.SwitchOn else images.SwitchOff
+end
+
+for i = 1, Config.Player.MaxPlayers do
+	local frame = image("Row" .. i, roster, images.WaitingRow, UDim2.new(), UDim2.new(1, 0, 0, 52), slices.WaitingRow)
+	frame.LayoutOrder = i
+
+	local avatar = Instance.new("ImageLabel")
+	avatar.Name = "Avatar"
+	avatar.AnchorPoint = Vector2.new(0, 0.5)
+	avatar.Position = UDim2.new(0, 12, 0.5, 0)
+	avatar.Size = UDim2.fromOffset(52, 52)
+	avatar.BackgroundTransparency = 1
+	avatar.Parent = frame
+
+	local name = text("Name", frame, cfg.Waiting, 26, cfg.Muted, UDim2.fromOffset(28, 0), UDim2.new(1, -200, 1, 0))
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+
+	local word = text("Ready", frame, cfg.ReadyWord, 22, cfg.Headline, UDim2.new(1, -160, 0, 0), UDim2.new(0, 70, 1, 0))
+	word.TextXAlignment = Enum.TextXAlignment.Right
+
+	local toggle = Instance.new("ImageButton")
+	toggle.Name = "Switch"
+	toggle.AnchorPoint = Vector2.new(1, 0.5)
+	toggle.Position = UDim2.new(1, -8, 0.5, 0)
+	toggle.Size = UDim2.fromOffset(78, 42)
+	toggle.BackgroundTransparency = 1
+	toggle.ScaleType = Enum.ScaleType.Fit
+	toggle.AutoButtonColor = false
+	toggle.Parent = frame
+
+	local row: Row = { frame = frame, avatar = avatar, name = name, word = word, toggle = toggle, on = false, owner = nil }
+	setToggle(row, false)
+	table.insert(rows, row)
+
+	Sounds.hoverOn(toggle)
+	toggle.Activated:Connect(function()
+		if row.owner ~= player then
+			return
+		end
+		Sounds.click()
+		local value = not row.on
+		setToggle(row, value)
+		readyEvent:FireServer(value)
+	end)
+end
+
+local function headshot(target: Player, row: Row)
+	local cached = headshots[target.UserId]
+	if cached then
+		row.avatar.Image = cached
+		return
+	end
+	row.avatar.Image = ""
+	task.spawn(function()
+		local ok, content = pcall(function()
+			return Players:GetUserThumbnailAsync(target.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+		end)
+		if ok then
+			headshots[target.UserId] = content
+			if row.owner == target then
+				row.avatar.Image = content
+			end
+		end
+	end)
+end
+
 local function refreshRows()
 	local present = Players:GetPlayers()
+	count.Text = string.format("%d / %d", math.min(#present, #rows), #rows)
 	for i, row in rows do
 		local owner = present[i]
+		local changed = row.owner ~= owner
 		row.owner = owner
 		local own = owner == player
-		row.frame.BackgroundTransparency = if own then 0.35 else 1
 		row.toggle.Visible = owner ~= nil
 		row.toggle.Active = own
 		row.toggle.Selectable = own
+		row.word.Visible = owner ~= nil
+		row.avatar.Visible = owner ~= nil
 		if owner then
+			row.frame.Image = images.PlayerRow
+			row.frame.SliceCenter = slices.PlayerRow
+			row.frame.Size = UDim2.new(1, 0, 0, 64)
 			row.name.Text = owner.DisplayName
-			row.name.TextColor3 = ui.Ink
-			setToggle(row, owner:GetAttribute("LobbyReady") == true, true)
+			row.name.TextColor3 = cfg.Text
+			row.name.Position = UDim2.fromOffset(78, 0)
+			if changed then
+				headshot(owner, row)
+			end
+			setToggle(row, owner:GetAttribute("LobbyReady") == true)
 		else
+			row.frame.Image = images.WaitingRow
+			row.frame.SliceCenter = slices.WaitingRow
+			row.frame.Size = UDim2.new(1, 0, 0, 52)
 			row.name.Text = cfg.Waiting
 			row.name.TextColor3 = cfg.Muted
-			setToggle(row, false, false)
+			row.name.Position = UDim2.fromOffset(28, 0)
+			setToggle(row, false)
 		end
 	end
 end
@@ -297,19 +307,10 @@ end
 local function fit()
 	local camera = workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize else Vector2.new(1280, ui.CardReferenceHeight)
-	local current = columnScale.Scale
-	local height = column.AbsoluteSize.Y / current
-	local width = column.AbsoluteSize.X / current
-	if height <= 0 or width <= 0 then
-		return
-	end
-	local scale = math.min(viewport.Y * cfg.ScreenFill / height, viewport.X * cfg.ScreenFill / width, ui.CardMaxScale)
-	if math.abs(scale - current) > 0.001 then
-		columnScale.Scale = scale
-	end
+	local size = column.Size
+	columnScale.Scale = math.min(viewport.Y * cfg.ScreenFill / size.Y.Offset, viewport.X * cfg.ScreenFill / size.X.Offset, ui.CardMaxScale)
 end
 
-column:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 local function watchCamera()
 	local camera = workspace.CurrentCamera
 	if camera then
@@ -334,7 +335,7 @@ local function setShown(visible: boolean)
 	if visible then
 		startButton.Active = true
 		startButton.AutoButtonColor = true
-		startButton.Text = cfg.StartText
+		startLabel.Text = cfg.StartText
 		refreshRows()
 		gui.Enabled = true
 		TweenService:Create(dim, fadeInfo, { BackgroundTransparency = cfg.DimTransparency }):Play()
