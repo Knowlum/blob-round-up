@@ -23,11 +23,15 @@ type Plate = {
 type Door = {
 	model: Instance,
 	plates: { Plate },
-	amount: number,
+	dust: { ParticleEmitter },
+	angle: number,
+	slammedAt: number,
 }
 
 local doors: { Door } = {}
 local openAngle = math.rad(cfg.OpenAngleDeg)
+local bounceAngle = math.rad(cfg.SlamBounceDeg)
+local dustCfg = cfg.Dust
 
 local function swung(plate: Plate, angle: number): CFrame
 	return CFrame.new(plate.hinge) * CFrame.Angles(0, angle, 0) * CFrame.new(-plate.hinge) * plate.closed
@@ -43,19 +47,68 @@ local function newPlate(part: BasePart, outward: number): Plate
 	return plate
 end
 
+local dust = Instance.new("ParticleEmitter")
+dust.Texture = "rbxasset://textures/particles/smoke_main.dds"
+dust.Color = ColorSequence.new(dustCfg.Color)
+dust.LightEmission = 0.2
+dust.Lifetime = dustCfg.Lifetime
+dust.Speed = dustCfg.Speed
+dust.SpreadAngle = Vector2.new(180, 25)
+dust.Drag = 5
+dust.Acceleration = Vector3.new(0, 2, 0)
+dust.Rotation = NumberRange.new(0, 360)
+dust.RotSpeed = NumberRange.new(-90, 90)
+dust.Size = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, dustCfg.Size),
+	NumberSequenceKeypoint.new(1, dustCfg.GrowTo),
+})
+dust.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.05),
+	NumberSequenceKeypoint.new(0.6, 0.35),
+	NumberSequenceKeypoint.new(1, 1),
+})
+dust.Rate = 0
+dust.Enabled = false
+
+local function dustAt(plate: Plate): { ParticleEmitter }
+	local center = swung(plate, plate.sign * openAngle).Position
+	local tip = center * 2 - plate.hinge
+	local floorY = plate.closed.Position.Y - plate.part.Size.Y / 2
+	local emitters = {}
+	for _, at in { center, tip } do
+		local attachment = Instance.new("Attachment")
+		attachment.Name = "DoorDust"
+		attachment.WorldPosition = Vector3.new(at.X, floorY + dustCfg.Height, at.Z)
+		attachment.Parent = workspace.Terrain
+		local emitter = dust:Clone()
+		emitter.Parent = attachment
+		table.insert(emitters, emitter)
+	end
+	return emitters
+end
+
 local function addDoor(model: Instance)
 	local postLeft = model:WaitForChild("PostLeft") :: BasePart
 	local left = model:WaitForChild("PanelLeft") :: BasePart
 	local right = model:WaitForChild("PanelRight") :: BasePart
 	local leftSide = if (left.CFrame:PointToObjectSpace(postLeft.Position)).X < 0 then -1 else 1
+	local plates = { newPlate(left, leftSide), newPlate(right, -leftSide) }
+	local emitters = {}
+	for _, plate in plates do
+		for _, emitter in dustAt(plate) do
+			table.insert(emitters, emitter)
+		end
+	end
 	table.insert(doors, {
 		model = model,
-		plates = { newPlate(left, leftSide), newPlate(right, -leftSide) },
-		amount = 0,
+		plates = plates,
+		dust = emitters,
+		angle = -1,
+		slammedAt = -1,
 	})
 	model:GetAttributeChangedSignal("Open"):Connect(function()
 		if model:GetAttribute("Open") == true then
-			task.delay(cfg.MoveTime, Sounds.blobsReleased)
+			task.delay(cfg.OpenTime, Sounds.blobsReleased)
 		end
 	end)
 end
@@ -68,17 +121,48 @@ local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
 end
 
+local function puff(door: Door)
+	for _, emitter in door.dust do
+		emitter:Emit(math.ceil(dustCfg.PerPanel / 2))
+	end
+end
+
+local function openAngleAt(elapsed: number): number
+	if elapsed < cfg.OpenTime then
+		local u = elapsed / cfg.OpenTime
+		return openAngle * u * u * u
+	end
+	local u = (elapsed - cfg.OpenTime) / cfg.SlamSettleTime
+	if u >= 1 then
+		return openAngle
+	end
+	return openAngle - bounceAngle * math.abs(math.sin(2 * math.pi * u)) * (1 - u)
+end
+
 RunService.RenderStepped:Connect(function()
 	local now = workspace:GetServerTimeNow()
 	for _, door in doors do
 		local movedAt = door.model:GetAttribute("MovedAt")
-		local progress = if typeof(movedAt) == "number" then math.clamp((now - movedAt) / cfg.MoveTime, 0, 1) else 1
-		local eased = smooth(progress)
-		local amount = if door.model:GetAttribute("Open") == true then eased else 1 - eased
-		if amount ~= door.amount then
-			door.amount = amount
+		local isOpen = door.model:GetAttribute("Open") == true
+		local angle
+		if typeof(movedAt) ~= "number" then
+			angle = if isOpen then openAngle else 0
+		elseif isOpen then
+			local elapsed = now - movedAt
+			angle = openAngleAt(elapsed)
+			if elapsed >= cfg.OpenTime and door.slammedAt ~= movedAt then
+				door.slammedAt = movedAt
+				if elapsed < cfg.OpenTime + cfg.SlamSettleTime then
+					puff(door)
+				end
+			end
+		else
+			angle = openAngle * (1 - smooth(math.clamp((now - movedAt) / cfg.CloseTime, 0, 1)))
+		end
+		if angle ~= door.angle then
+			door.angle = angle
 			for _, plate in door.plates do
-				plate.part.CFrame = swung(plate, plate.sign * openAngle * amount)
+				plate.part.CFrame = swung(plate, plate.sign * angle)
 			end
 		end
 	end

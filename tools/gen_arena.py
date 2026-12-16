@@ -106,6 +106,13 @@ def bowl(radius):
         ])
 
     doors = model("Doors", [door(f"Door{n + 1}", index) for n, index in enumerate(door_indices)])
+
+    back_r = outer_r - 0.15
+    back_h = post_h - 1
+    for n, index in enumerate(door_indices):
+        a = math.radians(index * 360 / SEGMENTS)
+        rim.append(part(f"DoorBack{n + 1}", [seg_len, back_h, 0.6], [back_r * math.cos(a), back_h / 2, back_r * math.sin(a)], BOWL, yaw(a)))
+
     return floor, model("Bowl", [base, foot] + rim), model("Walls", walls), doors
 
 

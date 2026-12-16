@@ -133,7 +133,7 @@ local function play()
 	local releasing = true
 	task.spawn(function()
 		Doors.open()
-		task.wait(Config.Door.MoveTime)
+		task.wait(Config.Door.OpenTime)
 		BlobAI.release(Config.Blob.CountPerRound)
 		releasing = false
 		task.wait(Config.Door.HoldOpen)

@@ -93,8 +93,20 @@ Config.Spoon = {
 }
 
 Config.Door = {
-	MoveTime = 0.4,
+	OpenTime = 0.14,
+	CloseTime = 0.4,
 	OpenAngleDeg = 90,
+	SlamBounceDeg = 8,
+	SlamSettleTime = 0.35,
+	Dust = {
+		PerPanel = 20,
+		Color = Color3.fromRGB(255, 252, 246),
+		Lifetime = NumberRange.new(0.6, 1),
+		Speed = NumberRange.new(5, 10),
+		Size = 2.6,
+		GrowTo = 6,
+		Height = 1.2,
+	},
 	HoldOpen = 1,
 	PushDistance = 6,
 	PushTime = 0.25,

@@ -72,9 +72,9 @@ local function push(player: Player, zone: Zone)
 	end)
 end
 
-local function watch(zone: Zone)
+local function watch(zone: Zone, duration: number)
 	local pushed: { [Player]: boolean } = {}
-	local deadline = os.clock() + cfg.MoveTime
+	local deadline = os.clock() + duration
 	while os.clock() < deadline do
 		for _, player in Players:GetPlayers() do
 			if not pushed[player] and PlayerData.isInRound(player) then
@@ -96,7 +96,7 @@ local function move(open: boolean)
 			door:SetAttribute("MovedAt", workspace:GetServerTimeNow())
 			local zone = zoneOf(door)
 			if zone then
-				task.spawn(watch, zone)
+				task.spawn(watch, zone, if open then cfg.OpenTime else cfg.CloseTime)
 			end
 		end
 	end
