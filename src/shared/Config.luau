@@ -16,6 +16,14 @@ Config.Player = {
 	RescueBelowY = -10,
 }
 
+Config.Spawn = {
+	FirstAngleDeg = 90,
+	Radii = { 20, 17, 23, 12 },
+	Clearance = 3,
+	SearchSteps = 6,
+	SearchStepDeg = 8,
+}
+
 Config.Input = {
 	MoveKeys = {
 		{ Up = Enum.KeyCode.W, Down = Enum.KeyCode.S, Left = Enum.KeyCode.A, Right = Enum.KeyCode.D },

@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
+local SpawnRing = require(script.Parent:WaitForChild("SpawnRing"))
 
 local spawnPad = workspace:WaitForChild("Arena"):WaitForChild("SpawnLocation") :: BasePart
 
@@ -27,8 +28,22 @@ local function onCharacterAdded(character: Model)
 	end
 end
 
+local function placeOnRing(player: Player, character: Model)
+	character:WaitForChild("HumanoidRootPart", 10)
+	if not character.Parent then
+		character.AncestryChanged:Wait()
+	end
+	RunService.Heartbeat:Wait()
+	if player.Character == character then
+		SpawnRing.place(player)
+	end
+end
+
 local function onPlayerAdded(player: Player)
-	player.CharacterAdded:Connect(onCharacterAdded)
+	player.CharacterAdded:Connect(function(character: Model)
+		onCharacterAdded(character)
+		placeOnRing(player, character)
+	end)
 	if player.Character then
 		onCharacterAdded(player.Character)
 	end

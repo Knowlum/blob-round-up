@@ -15,7 +15,7 @@ A short multiplayer party game for Roblox. Up to 5 players share a round arena, 
 - **Fair play:** a short cooldown between swings, 3 s of blinking immunity after a stun, and if a blob and a player are both in front of you, the catch wins.
 - **Score:** a match is 3 rounds; the blobs you hold at the end of each round add up. The best total takes the Winners board. Equal scores share a place. The winner sees a spinning yogurt with light beams above the board. The board stays up until any player presses Back to Lobby, which takes everyone back to the lobby.
 
-Players gather in the lobby: a card with the player list, a ready toggle for each player, the rules and a Start Match button that any player can press.
+Characters spawn spread on a ring around the bowl, humans in front of the camera. Players gather in the lobby: a card with the player list, a ready toggle for each player, the rules and a Start Match button that any player can press.
 
 Each round starts with a short "Round N Get Ready!" countdown and lasts 90 s, or until the last free blob is caught. The screen border pulses during the last 3 seconds.
 
@@ -47,7 +47,8 @@ src/server/SwingService         passes client swing requests to Swing
 src/server/BlobAI               wander, scare, flee and release for every blob
 src/server/Doors                opens the doors, pushes and stuns players in the way
 src/server/PlayerData           held blobs, stun state, leaderboard
-src/server/PlayerSetup          walk speed and no jumping
+src/server/PlayerSetup          walk speed, no jumping, spawn on the ring
+src/server/SpawnRing            spawn places spread on a ring around the bowl
 src/client/Input                move and swing actions, mobile button, swing guess
 src/client/Spoon                the spoon and mallet drawn for every player
 src/client/Pose                 hop, swing, wind-up and stun poses
