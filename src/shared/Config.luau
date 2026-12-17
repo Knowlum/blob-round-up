@@ -46,7 +46,7 @@ Config.Swing = {
 	BonkReach = 9,
 	BonkGuessMargin = 0,
 	BonkServerMargin = 1.5,
-	Cooldown = 0.6,
+	Cooldown = 0.4,
 	ServerCooldownGrace = 0.1,
 	WindUpTime = 0.035,
 	SweepTime = 0.13,
@@ -151,7 +151,7 @@ Config.Stun = {
 }
 
 Config.Blob = {
-	CountPerRound = 12,
+	CountPerRound = 24,
 	WanderSpeed = 6,
 	FleeSpeed = 14,
 	ScareRadius = 12,
