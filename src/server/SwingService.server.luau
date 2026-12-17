@@ -36,6 +36,15 @@ local function findBlob(root: BasePart): BasePart?
 	return best
 end
 
+local function blobInFront(root: BasePart): boolean
+	for _, blob in blobs:GetChildren() do
+		if blob:IsA("BasePart") and inSwing(root, blob.Position, 0) then
+			return true
+		end
+	end
+	return false
+end
+
 local function rootOf(player: Player): BasePart?
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -136,11 +145,12 @@ swingEvent.OnServerEvent:Connect(function(player: Player, mode: any)
 	resultEvent:FireAllClients(player, "Start", root.Position, if bonkSwing then "Bonk" else "Catch")
 
 	if bonkSwing then
+		local blocked = blobInFront(root)
 		local landsAt = now + bonkLandTime
 		while os.clock() < landsAt do
 			RunService.Heartbeat:Wait()
 		end
-		if not tryBonk(player) then
+		if blocked or not tryBonk(player) then
 			resultEvent:FireAllClients(player, "Miss", root.Position, "Bonk")
 		end
 		return
