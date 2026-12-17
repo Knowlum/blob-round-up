@@ -47,6 +47,7 @@ Config.Swing = {
 	BonkGuessMargin = 0,
 	BonkServerMargin = 1.5,
 	Cooldown = 0.4,
+	BufferTime = 0.15,
 	ServerCooldownGrace = 0.1,
 	WindUpTime = 0.035,
 	SweepTime = 0.13,

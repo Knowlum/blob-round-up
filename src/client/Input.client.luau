@@ -125,15 +125,42 @@ local function predictMode(): string
 	return "Catch"
 end
 
-swingAction.Pressed:Connect(function()
-	local now = os.clock()
-	if now - lastSwing < Config.Swing.Cooldown or not canSwing() then
-		return
-	end
+local buffered = false
+
+local function swing(now: number)
 	lastSwing = now
 	local mode = predictMode()
 	Spoon.play(player, mode)
 	swingEvent:FireServer(mode)
+end
+
+swingAction.Pressed:Connect(function()
+	local now = os.clock()
+	if not canSwing() then
+		return
+	end
+	local wait = Config.Swing.Cooldown - (now - lastSwing)
+	if wait <= 0 then
+		buffered = false
+		swing(now)
+	elseif wait <= Config.Swing.BufferTime then
+		buffered = true
+	end
+end)
+
+RunService.PreRender:Connect(function()
+	if not buffered then
+		return
+	end
+	if not canSwing() then
+		buffered = false
+		return
+	end
+	local now = os.clock()
+	if now - lastSwing >= Config.Swing.Cooldown then
+		buffered = false
+		swing(now)
+	end
 end)
 
 playContext.Parent = player:WaitForChild("PlayerScripts")
