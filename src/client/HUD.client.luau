@@ -579,25 +579,43 @@ local function overhead(target: Instance, character: Model)
 	text.TextColor3 = Color3.fromRGB(255, 190, 90)
 	billboard.Parent = head
 
-	local function refresh(previous: number?)
+	local function total(): number
 		local value = blobsValue(target)
-		local count = if value then value.Value else 0
-		text.Text = tostring(count)
-		billboard.Enabled = count > 0
-		if previous and count > previous then
-			bump(text)
-		end
+		local held = if value and target:GetAttribute("InRound") == true then value.Value else 0
+		local banked = target:GetAttribute("MatchBlobs")
+		return held + (if typeof(banked) == "number" then banked else 0)
 	end
 
 	local last = 0
-	local function watchValue(value: IntValue)
-		last = value.Value
-		refresh()
-		value.Changed:Connect(function()
-			local previous = last
-			last = value.Value
-			refresh(previous)
+	local function refresh()
+		local count = total()
+		text.Text = tostring(count)
+		billboard.Enabled = count > 0
+		if count > last then
+			bump(text)
+		end
+		last = count
+	end
+
+	local pending = false
+	local function schedule()
+		if pending then
+			return
+		end
+		pending = true
+		task.defer(function()
+			pending = false
+			refresh()
 		end)
+	end
+
+	target:GetAttributeChangedSignal("MatchBlobs"):Connect(schedule)
+	target:GetAttributeChangedSignal("InRound"):Connect(schedule)
+
+	local function watchValue(value: IntValue)
+		last = total()
+		refresh()
+		value.Changed:Connect(schedule)
 	end
 
 	local value = blobsValue(target)

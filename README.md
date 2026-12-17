@@ -13,7 +13,7 @@ A short multiplayer party game for Roblox. Up to 5 players share a round arena, 
 - **Bonk:** with a rival in front of you and no blob, the spoon becomes a giant mallet and comes down overhead. If they are still there when it lands, they spin in a daze for 1.5 s and drop up to 2 blobs, which run off again. Watch for the raised mallet and step away.
 - **Doors:** blobs pour out of three double doors. Anyone standing in front of a door when it swings open is shoved back and stunned.
 - **Fair play:** a short cooldown between swings, 3 s of blinking immunity after a stun, and if a blob and a player are both in front of you, the catch wins.
-- **Score:** a match is 3 rounds; the blobs you hold at the end of each round add up. The best total takes the Winners board. Equal scores share a place. The winner sees a spinning yogurt with light beams above the board. The board stays up until any player presses Back to Lobby, which takes everyone back to the lobby.
+- **Score:** a match is 3 rounds; the blobs you hold at the end of each round add up. The number over each head is that player's match total so far. The best total takes the Winners board. Equal scores share a place. The winner sees a spinning yogurt with light beams above the board. The board stays up until any player presses Back to Lobby, which takes everyone back to the lobby.
 
 Characters spawn spread on a ring around the bowl, humans in front of the camera. Players gather in the lobby: a card with the player list, a ready toggle for each player, the rules and a Start Match button that any player can press.
 
