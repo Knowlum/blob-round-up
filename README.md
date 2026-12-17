@@ -25,6 +25,7 @@ The server owns every rule. A client only says "I swung"; the server checks the 
 
 - **Swings** check the area every frame for a short window instead of once, so a blob entering the spoon's path during the swing is still caught despite network delay. A bonk is decided at the moment the mallet lands, which gives the target a chance to dodge.
 - **Animations start on the press.** The client runs the same area check as the server (`SwingArea`) to guess catch or bonk and plays that swing at once; the server relays the guess so everyone sees the same swing. A spoon swing can only catch and a mallet swing can only bonk, so what players see always matches what happens; the server still decides hit or miss on its own. The mallet reaches farther than the spoon, and on a bonk the server allows a little extra distance for network delay.
+- **Lag compensation:** other players are drawn slightly in the past on every screen (Roblox smooths their movement, and the network adds its own delay). The server keeps the last 0.6 s of every character's position and judges a bonk against where the target was when the swinger saw it: their ping plus 0.18 s back, never more than 0.4 s, so a laggy player cannot hit someone who has long moved away.
 - **Poses are procedural:** the hop, the swing and stun poses and the stun spin are joint offsets written each frame, no animation assets.
 - **Blobs** are moved by the server: they wander, hop in fright when a player comes close, flee from the nearest player while turning off walls, and calm down when left alone. They steer around walls and props with spherecasts, so corners can trap them.
 - **Input** uses the Input Action System: one `PlayContext` with `Move` and `Swing` actions and bindings for keyboard, gamepad and touch. A press that comes in the last 0.15 s of the cooldown is kept and fires the moment the cooldown ends, so fast clicking never loses a swing.
@@ -43,6 +44,7 @@ src/shared/SwingArea            the swing area test, shared by server and client
 src/shared/Participants         players plus tagged character models, one list for every system
 src/server/RoundManager         lobby, matches of 3 rounds, timer, end conditions, results
 src/server/Swing                swing rules: cooldown, catch or bonk, results
+src/server/History              recent positions of every character, for lag compensation
 src/server/SwingService         passes client swing requests to Swing
 src/server/BlobAI               wander, scare, flee and release for every blob
 src/server/Doors                opens the doors, pushes and stuns players in the way

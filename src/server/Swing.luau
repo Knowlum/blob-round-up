@@ -7,6 +7,7 @@ local SwingArea = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local BlobAI = require(script.Parent:WaitForChild("BlobAI"))
+local History = require(script.Parent:WaitForChild("History"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local resultEvent = remotes:WaitForChild("SwingResult") :: RemoteEvent
@@ -71,9 +72,12 @@ local function findTarget(swinger: Instance, root: BasePart): (Instance?, BasePa
 	local best: Instance? = nil
 	local bestRoot: BasePart? = nil
 	local bestDistance = math.huge
+	local rewind = History.rewindFor(swinger)
+	local seenAt = os.clock() - rewind
 	for _, candidate in targets(swinger) do
 		if PlayerData.canBeBonked(candidate.subject) then
-			local hit, distance = inSwing(root, candidate.root.Position, Config.Swing.BonkServerMargin, Config.Swing.BonkReach)
+			local position = if rewind > 0 then History.positionAt(candidate.subject, seenAt) or candidate.root.Position else candidate.root.Position
+			local hit, distance = inSwing(root, position, Config.Swing.BonkServerMargin, Config.Swing.BonkReach)
 			if hit and distance < bestDistance then
 				best = candidate.subject
 				bestRoot = candidate.root
