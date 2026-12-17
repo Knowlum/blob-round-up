@@ -15,7 +15,7 @@ A short multiplayer party game for Roblox. Up to 5 players share a round arena, 
 - **Fair play:** a short cooldown between swings, 3 s of blinking immunity after a stun, and if a blob and a player are both in front of you, the catch wins.
 - **Score:** a match is 3 rounds; the blobs you hold at the end of each round add up. The number over each head is that player's match total so far. The best total takes the Winners board. Equal scores share a place. The winner sees a spinning yogurt with light beams above the board. The board stays up until any player presses Back to Lobby, which takes everyone back to the lobby.
 
-Characters spawn spread on a ring around the bowl, humans in front of the camera. Players gather in the lobby: a card with the player list, a ready toggle for each player, the rules and a Start Match button that any player can press.
+Characters spawn spread on a ring around the bowl, facing the center. Players gather in the lobby: a card with the player list, a ready toggle for each player, the rules and a Start Match button that any player can press.
 
 Each round starts with a short "Round N Get Ready!" countdown and lasts 90 s, or until the last free blob is caught. The screen border pulses during the last 3 seconds.
 
@@ -29,7 +29,7 @@ The server owns every rule. A client only says "I swung"; the server checks the 
 - **Poses are procedural:** the hop, the swing and stun poses and the stun spin are joint offsets written each frame, no animation assets.
 - **Blobs** are moved by the server: they wander, hop in fright when a player comes close, flee from the nearest player while turning off walls, and calm down when left alone. They steer around walls and props with spherecasts, so corners can trap them.
 - **Input** uses the Input Action System: one `PlayContext` with `Move` and `Swing` actions and bindings for keyboard, gamepad and touch. A press that comes in the last 0.15 s of the cooldown is kept and fires the moment the cooldown ends, so fast clicking never loses a swing.
-- **Participants:** every system loops over one list, `Participants`: the players plus any character model tagged `Participant`. A scripted NPC with that tag joins the lobby, plays the rounds, can bonk and be bonked, and is ranked on the Winners board like a player.
+- **Participants:** every system loops over one list, `Participants`, instead of over the players directly. It holds the players plus any character model tagged `Participant`, so a scripted character can join the lobby, play the rounds and be ranked like a player. The published game has players only; the local test bots described in the appendix use this.
 - **Shared state** lives in attributes: the round state, round number, end time and results on `Workspace`; stun and immunity times and the match total on each participant. Held blobs are `leaderstats`.
 - **The camera** is fixed above the arena like a party-game board.
 - **Falls** never kill: a character that drops below the bowl is put back on the spawn pad.
@@ -83,3 +83,12 @@ Open the place in Roblox Studio and press Play, or run `rojo serve` and connect 
 The arena is generated: edit `tools/gen_arena.py` and run `python tools/gen_arena.py` to rewrite `src/workspace/Arena.model.json`.
 
 The art meshes are uploaded Roblox assets. Their models are saved from the place into `3D/final/`: `PropModels` (yogurt floor, fruit and shortbread props, which collide with their own meshes), `SceneModels` (the breakfast table around the bowl) and `ToolModels` (spoon and mallet). `build.project.json` adds them to the build; `rojo serve` uses `default.project.json`, so live sync never touches the art in the place. A place built with `default.project.json` alone has no props, no table and no spoon or mallet. Keep `build.project.json` in sync with `default.project.json`: it only adds the three art entries.
+
+## Appendix: local tools (not in this repo)
+
+Some tools are kept on the development machine only. They never ship in the published game.
+
+- **Test bots.** Scripted players that join the lobby, play full matches and rank on the Winners board next to a human player, all in one Studio play session. Each bot has a personality: one only chases blobs, one bonks rivals who come close, one switches to the nearest blob or rival on the fly, and one runs at random and swings at anything. They have reaction times, sloppy swings and side-step dodges, and can play matches on their own back to back. They are used for gameplay videos, balance tests and bug hunting.
+- **Match stats and recorder.** Per-match counts for every player (swings, catches, bonks and misses, stuns, blobs stolen and lost) and a 20 Hz recording of positions and events. The recording of a human player's presses was used to find why bonks missed, and the network measurements behind the lag compensation above.
+- **Dev project.** A second Rojo project adds these scripts to the place for testing; the normal `default.project.json` leaves them out. The bots only run inside Studio.
+- **Design notes.** The game design document and the playtest reports.
