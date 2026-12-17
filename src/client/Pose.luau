@@ -1,9 +1,9 @@
 --!strict
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 
 local Pose = {}
 
@@ -28,9 +28,9 @@ for name in overhead.WindUpPoseDeg do
 	managed[name] = true
 end
 
-local startedAt: { [Player]: number } = {}
-local pressedAt: { [Player]: number } = {}
-local modes: { [Player]: string } = {}
+local startedAt: { [Instance]: number } = {}
+local pressedAt: { [Instance]: number } = {}
+local modes: { [Instance]: string } = {}
 local jointCache: { [Model]: { [string]: Instance } } = {}
 local offsets: { [Instance]: Offset } = {}
 
@@ -42,7 +42,7 @@ local function snap(x: number): number
 	return 1 - (1 - x) ^ 3
 end
 
-local function elapsed(player: Player, now: number): number?
+local function elapsed(player: Instance, now: number): number?
 	local started = startedAt[player]
 	if not started then
 		return nil
@@ -71,7 +71,7 @@ local function poseWeight(t: number): number
 	return smooth(math.min(1, u / ramp)) * smooth(math.min(1, (1 - u) / ramp))
 end
 
-function Pose.play(player: Player, delay: number?, mode: string?)
+function Pose.play(player: Instance, delay: number?, mode: string?)
 	local now = os.clock()
 	startedAt[player] = now + (delay or 0)
 	pressedAt[player] = now
@@ -96,7 +96,7 @@ local function liftAt(t: number?, mode: string?): number
 	return hop
 end
 
-function Pose.lift(player: Player): number
+function Pose.lift(player: Instance): number
 	return liftAt(elapsed(player, os.clock()), modes[player])
 end
 
@@ -252,8 +252,8 @@ end
 
 RunService.PreSimulation:Connect(function()
 	local now = os.clock()
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
+	for _, player in Participants.list() do
+		local character = Participants.character(player)
 		if character then
 			apply(character, elapsed(player, now), modes[player], stunProgress(player))
 		end
@@ -270,7 +270,7 @@ RunService.PreSimulation:Connect(function()
 	end
 end)
 
-Players.PlayerRemoving:Connect(function(player: Player)
+Participants.watch(function() end, function(player: Instance)
 	startedAt[player] = nil
 	pressedAt[player] = nil
 	modes[player] = nil

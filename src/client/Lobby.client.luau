@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local Sounds = require(script.Parent:WaitForChild("Sounds"))
 local Rules = require(script.Parent:WaitForChild("Rules"))
 
@@ -175,7 +176,7 @@ startButton.Activated:Connect(function()
 	startEvent:FireServer()
 end)
 
-type Row = { frame: ImageLabel, avatar: ImageLabel, name: TextLabel, word: TextLabel, toggle: ImageButton, on: boolean, owner: Player? }
+type Row = { frame: ImageLabel, avatar: ImageLabel, name: TextLabel, word: TextLabel, toggle: ImageButton, on: boolean, owner: Instance? }
 local rows: { Row } = {}
 local headshots: { [number]: string } = {}
 
@@ -228,7 +229,45 @@ for i = 1, Config.Player.MaxPlayers do
 	end)
 end
 
-local function headshot(target: Player, row: Row)
+local function portrait(target: Instance, row: Row)
+	row.avatar.Image = ""
+	local head = target:FindFirstChild("Head")
+	if not head or not head:IsA("BasePart") then
+		return
+	end
+	local view = Instance.new("ViewportFrame")
+	view.Name = "Portrait"
+	view.Size = UDim2.fromScale(1, 1)
+	view.BackgroundTransparency = 1
+	view.Ambient = Color3.fromRGB(170, 170, 170)
+	view.LightColor = Color3.new(1, 1, 1)
+	view.LightDirection = Vector3.new(-0.4, -0.6, 1)
+	local copy = head:Clone()
+	for _, item in copy:GetChildren() do
+		if not (item:IsA("Decal") or item:IsA("SpecialMesh") or item:IsA("SurfaceAppearance")) then
+			item:Destroy()
+		end
+	end
+	copy.Anchored = true
+	copy.CFrame = CFrame.new()
+	copy.Parent = view
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 30
+	camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.1, -copy.Size.Y * 3.4), Vector3.zero)
+	camera.Parent = view
+	view.CurrentCamera = camera
+	view.Parent = row.avatar
+end
+
+local function headshot(target: Instance, row: Row)
+	local old = row.avatar:FindFirstChild("Portrait")
+	if old then
+		old:Destroy()
+	end
+	if not target:IsA("Player") then
+		portrait(target, row)
+		return
+	end
 	local cached = headshots[target.UserId]
 	if cached then
 		row.avatar.Image = cached
@@ -249,7 +288,7 @@ local function headshot(target: Player, row: Row)
 end
 
 local function refreshRows()
-	local present = Players:GetPlayers()
+	local present = Participants.list()
 	count.Text = string.format("%d / %d", math.min(#present, #rows), #rows)
 	for i, row in rows do
 		local owner = present[i]
@@ -265,7 +304,7 @@ local function refreshRows()
 			row.frame.Image = images.PlayerRow
 			row.frame.SliceCenter = slices.PlayerRow
 			row.frame.Size = UDim2.new(1, 0, 0, 64)
-			row.name.Text = owner.DisplayName
+			row.name.Text = Participants.displayName(owner)
 			row.name.TextColor3 = cfg.Text
 			row.name.Position = UDim2.fromOffset(78, 0)
 			if changed then
@@ -284,15 +323,14 @@ local function refreshRows()
 	end
 end
 
-local watched: { [Player]: RBXScriptConnection } = {}
+local watched: { [Instance]: RBXScriptConnection } = {}
 
-local function watch(target: Player)
+local function watch(target: Instance)
 	watched[target] = target:GetAttributeChangedSignal("LobbyReady"):Connect(refreshRows)
 	refreshRows()
 end
 
-Players.PlayerAdded:Connect(watch)
-Players.PlayerRemoving:Connect(function(target: Player)
+Participants.watch(watch, function(target: Instance)
 	local connection = watched[target]
 	if connection then
 		connection:Disconnect()
@@ -300,9 +338,6 @@ Players.PlayerRemoving:Connect(function(target: Player)
 	end
 	task.defer(refreshRows)
 end)
-for _, target in Players:GetPlayers() do
-	watch(target)
-end
 
 local function fit()
 	local camera = workspace.CurrentCamera

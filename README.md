@@ -28,7 +28,8 @@ The server owns every rule. A client only says "I swung"; the server checks the 
 - **Poses are procedural:** the hop, the swing and stun poses and the stun spin are joint offsets written each frame, no animation assets.
 - **Blobs** are moved by the server: they wander, hop in fright when a player comes close, flee from the nearest player while turning off walls, and calm down when left alone. They steer around walls and props with spherecasts, so corners can trap them.
 - **Input** uses the Input Action System: one `PlayContext` with `Move` and `Swing` actions and bindings for keyboard, gamepad and touch.
-- **Shared state** lives in attributes: the round state, round number, end time and results on `Workspace`; stun and immunity times and the match total on each `Player`. Held blobs are `leaderstats`.
+- **Participants:** every system loops over one list, `Participants`: the players plus any character model tagged `Participant`. A scripted NPC with that tag joins the lobby, plays the rounds, can bonk and be bonked, and is ranked on the Winners board like a player.
+- **Shared state** lives in attributes: the round state, round number, end time and results on `Workspace`; stun and immunity times and the match total on each participant. Held blobs are `leaderstats`.
 - **The camera** is fixed above the arena like a party-game board.
 - **Falls** never kill: a character that drops below the bowl is put back on the spawn pad.
 
@@ -39,8 +40,10 @@ default.project.json            Rojo project for live sync
 build.project.json              full build: the project plus the art models
 src/shared/Config.luau          every tuning number
 src/shared/SwingArea            the swing area test, shared by server and client
+src/shared/Participants         players plus tagged character models, one list for every system
 src/server/RoundManager         lobby, matches of 3 rounds, timer, end conditions, results
-src/server/SwingService         validates swings, decides catch or bonk
+src/server/Swing                swing rules: cooldown, catch or bonk, results
+src/server/SwingService         passes client swing requests to Swing
 src/server/BlobAI               wander, scare, flee and release for every blob
 src/server/Doors                opens the doors, pushes and stuns players in the way
 src/server/PlayerData           held blobs, stun state, leaderboard

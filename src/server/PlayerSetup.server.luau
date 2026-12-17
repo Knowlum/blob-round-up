@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 
 local spawnPad = workspace:WaitForChild("Arena"):WaitForChild("SpawnLocation") :: BasePart
 
@@ -39,8 +40,8 @@ for _, player in Players:GetPlayers() do
 end
 
 RunService.Heartbeat:Connect(function()
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
+	for _, player in Participants.list() do
+		local character = Participants.character(player)
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if character and root and root:IsA("BasePart") and root.Position.Y < Config.Player.RescueBelowY then
 			rescue(character, root)

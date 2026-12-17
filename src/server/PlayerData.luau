@@ -1,8 +1,8 @@
 --!strict
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 
 local PlayerData = {}
 
@@ -24,7 +24,7 @@ local function blobsValue(player: Instance): IntValue?
 	return nil
 end
 
-local function setup(player: Player)
+local function setup(player: Instance)
 	if player:FindFirstChild("leaderstats") then
 		return
 	end
@@ -50,7 +50,7 @@ function PlayerData.addBlobs(player: Instance, amount: number)
 end
 
 local function humanoidOf(player: Instance): Humanoid?
-	local character = if player:IsA("Player") then player.Character else player
+	local character = Participants.character(player)
 	return character and character:FindFirstChildOfClass("Humanoid")
 end
 
@@ -66,7 +66,7 @@ function PlayerData.isInRound(player: Instance): boolean
 	return player:GetAttribute("InRound") == true
 end
 
-function PlayerData.setInRound(player: Player, inRound: boolean)
+function PlayerData.setInRound(player: Instance, inRound: boolean)
 	player:SetAttribute("InRound", inRound)
 end
 
@@ -107,14 +107,14 @@ function PlayerData.stun(player: Instance)
 	end)
 end
 
-local function clearStun(player: Player)
+local function clearStun(player: Instance)
 	player:SetAttribute("StunnedUntil", 0)
 	player:SetAttribute("ImmuneUntil", 0)
 	player:SetAttribute("Stunned", false)
 	player:SetAttribute("Immune", false)
 end
 
-function PlayerData.reset(player: Player)
+function PlayerData.reset(player: Instance)
 	clearStun(player)
 	local value = blobsValue(player)
 	if value then
@@ -127,20 +127,19 @@ function PlayerData.reset(player: Player)
 	end
 end
 
-local function watch(player: Player)
+local function watch(player: Instance)
 	setup(player)
 	clearStun(player)
 	if player:GetAttribute("InRound") == nil then
 		PlayerData.setInRound(player, false)
 	end
-	player.CharacterAdded:Connect(function()
-		clearStun(player)
-	end)
+	if player:IsA("Player") then
+		player.CharacterAdded:Connect(function()
+			clearStun(player)
+		end)
+	end
 end
 
-Players.PlayerAdded:Connect(watch)
-for _, player in Players:GetPlayers() do
-	watch(player)
-end
+Participants.watch(watch)
 
 return PlayerData

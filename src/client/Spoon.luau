@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
@@ -51,9 +52,9 @@ end
 local spoonTemplate = template("MP_Spoon")
 local maceTemplate = template("MP_Mallet")
 
-local visuals: { [Player]: Visual } = {}
-local startedAt: { [Player]: number } = {}
-local modes: { [Player]: string } = {}
+local visuals: { [Instance]: Visual } = {}
+local startedAt: { [Instance]: number } = {}
+local modes: { [Instance]: string } = {}
 
 local function meshFrom(source: MeshPart, name: string): MeshPart
 	local mesh = source:Clone()
@@ -66,7 +67,7 @@ local function meshFrom(source: MeshPart, name: string): MeshPart
 	return mesh
 end
 
-local function newVisual(player: Player): Visual
+local function newVisual(player: Instance): Visual
 	local model = Instance.new("Model")
 	model.Name = player.Name
 	local spoon = meshFrom(spoonTemplate, "Spoon")
@@ -140,7 +141,7 @@ local function overheadGrip(root: BasePart, a: number, lift: number): CFrame
 		* CFrame.Angles(lerp(overheadStart, overheadEnd, a), 0, 0)
 end
 
-local function elapsed(player: Player, now: number): number?
+local function elapsed(player: Instance, now: number): number?
 	local started = startedAt[player]
 	if not started then
 		return nil
@@ -152,8 +153,8 @@ local function elapsed(player: Player, now: number): number?
 	return t
 end
 
-local function slowDown(player: Player)
-	local character = player.Character
+local function slowDown(player: Instance)
+	local character = Participants.character(player)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid then
 		return
@@ -171,7 +172,7 @@ local function slowDown(player: Player)
 	end)
 end
 
-function Spoon.play(player: Player, mode: string?)
+function Spoon.play(player: Instance, mode: string?)
 	local chosen = mode or "Catch"
 	startedAt[player] = os.clock()
 	modes[player] = chosen
@@ -182,7 +183,7 @@ function Spoon.play(player: Player, mode: string?)
 	end
 end
 
-function Spoon.midSweepDelay(player: Player): number
+function Spoon.midSweepDelay(player: Instance): number
 	local started = startedAt[player]
 	if not started then
 		return 0
@@ -190,7 +191,7 @@ function Spoon.midSweepDelay(player: Player): number
 	return math.max(0, started + (if modes[player] == "Bonk" then bonkSweepEnd else midSweep) - os.clock())
 end
 
-function Spoon.hitDelay(player: Player): number
+function Spoon.hitDelay(player: Instance): number
 	local started = startedAt[player]
 	if not started then
 		return 0
@@ -198,8 +199,8 @@ function Spoon.hitDelay(player: Player): number
 	return math.max(0, started + bonkSweepEnd - os.clock())
 end
 
-local function update(player: Player, now: number)
-	local character = player.Character
+local function update(player: Instance, now: number)
+	local character = Participants.character(player)
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local rest = character and handGrip(character)
 	local visual = visuals[player]
@@ -258,12 +259,12 @@ end
 
 RunService.RenderStepped:Connect(function()
 	local now = os.clock()
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		update(player, now)
 	end
 end)
 
-Players.PlayerRemoving:Connect(function(player: Player)
+Participants.watch(function() end, function(player: Instance)
 	local visual = visuals[player]
 	if visual then
 		visual.model:Destroy()

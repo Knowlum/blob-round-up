@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local Spoon = require(script.Parent:WaitForChild("Spoon"))
 local SwingArea = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SwingArea"))
 
@@ -107,9 +108,9 @@ local function predictMode(): string
 		end
 	end
 	local candidates: { { subject: Instance, model: Instance? } } = {}
-	for _, other in Players:GetPlayers() do
+	for _, other in Participants.list() do
 		if other ~= player then
-			table.insert(candidates, { subject = other :: Instance, model = other.Character })
+			table.insert(candidates, { subject = other, model = Participants.character(other) })
 		end
 	end
 	for _, candidate in candidates do

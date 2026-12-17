@@ -1,13 +1,13 @@
 --!strict
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local cfg = Config.Sounds
-local travelled: { [Player]: number } = {}
+local travelled: { [Instance]: number } = {}
 
 local function muteDefault(sound: Instance)
 	if sound.Name == "Running" and sound:IsA("Sound") then
@@ -31,24 +31,23 @@ local function watchCharacter(character: Model)
 	end
 end
 
-local function watchPlayer(player: Player)
-	player.CharacterAdded:Connect(watchCharacter)
-	if player.Character then
-		task.spawn(watchCharacter, player.Character)
+local function watchPlayer(player: Instance)
+	if player:IsA("Player") then
+		player.CharacterAdded:Connect(watchCharacter)
+	end
+	local character = Participants.character(player)
+	if character then
+		task.spawn(watchCharacter, character)
 	end
 end
 
-Players.PlayerAdded:Connect(watchPlayer)
-Players.PlayerRemoving:Connect(function(player: Player)
+Participants.watch(watchPlayer, function(player: Instance)
 	travelled[player] = nil
 end)
-for _, player in Players:GetPlayers() do
-	watchPlayer(player)
-end
 
 RunService.Heartbeat:Connect(function(dt: number)
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
+	for _, player in Participants.list() do
+		local character = Participants.character(player)
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not humanoid or not root or not root:IsA("BasePart") or humanoid.Health <= 0 then

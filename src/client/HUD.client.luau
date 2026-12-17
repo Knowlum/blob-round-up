@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local player = Players.LocalPlayer
@@ -547,7 +548,7 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-local function blobsValue(target: Player): IntValue?
+local function blobsValue(target: Instance): IntValue?
 	local stats = target:FindFirstChild("leaderstats")
 	local value = stats and stats:FindFirstChild("Blobs")
 	if value and value:IsA("IntValue") then
@@ -563,7 +564,7 @@ local function bump(object: GuiObject)
 	TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 
-local function overhead(target: Player, character: Model)
+local function overhead(target: Instance, character: Model)
 	local head = character:WaitForChild("Head", 10)
 	if not head then
 		return
@@ -614,19 +615,19 @@ local function overhead(target: Player, character: Model)
 	end
 end
 
-local function watchPlayer(target: Player)
-	target.CharacterAdded:Connect(function(character: Model)
-		overhead(target, character)
-	end)
-	if target.Character then
-		task.spawn(overhead, target, target.Character)
+local function watchPlayer(target: Instance)
+	if target:IsA("Player") then
+		target.CharacterAdded:Connect(function(character: Model)
+			overhead(target, character)
+		end)
+	end
+	local character = Participants.character(target)
+	if character then
+		task.spawn(overhead, target, character)
 	end
 end
 
-Players.PlayerAdded:Connect(watchPlayer)
-for _, target in Players:GetPlayers() do
-	watchPlayer(target)
-end
+Participants.watch(watchPlayer)
 
 local ownLast = 0
 local function updateHeld()

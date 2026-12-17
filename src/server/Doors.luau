@@ -1,9 +1,9 @@
 --!strict
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 
 local cfg = Config.Door
@@ -53,18 +53,47 @@ local function inZone(zone: Zone, position: Vector3): boolean
 	return depth >= -cfg.ZoneMargin and depth <= zone.depth + cfg.ZoneMargin and side <= zone.halfWidth + cfg.ZoneMargin
 end
 
-local function rootOf(player: Player): BasePart?
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
-		return root
+local rootOf = Participants.root
+
+local castParams = RaycastParams.new()
+castParams.FilterType = Enum.RaycastFilterType.Include
+castParams.FilterDescendantsInstances = { workspace:WaitForChild("Arena"), workspace:WaitForChild("PropModels") }
+
+local function slide(subject: Instance, direction: Vector3, doorAt: Vector3)
+	local character = Participants.character(subject)
+	local root = rootOf(subject)
+	if not character or not root then
+		return
 	end
-	return nil
+	local position = root.Position
+	character:PivotTo(CFrame.lookAt(position, Vector3.new(doorAt.X, position.Y, doorAt.Z)))
+	local travelled = 0
+	local started = os.clock()
+	local connection: RBXScriptConnection
+	connection = RunService.PreSimulation:Connect(function()
+		local u = math.min(1, (os.clock() - started) / cfg.PushTime)
+		local target = cfg.PushDistance * (1 - (1 - u) ^ 2)
+		local step = target - travelled
+		if step > 0 and root.Parent then
+			local hit = workspace:Spherecast(root.Position, 1, direction * (step + 0.5), castParams)
+			if hit then
+				step = math.max(0, hit.Distance - 0.5)
+				u = 1
+			end
+			character:PivotTo(character:GetPivot() + direction * step)
+			travelled += step
+		end
+		if u >= 1 or not root.Parent then
+			connection:Disconnect()
+		end
+	end)
 end
 
-local function push(player: Player, zone: Zone)
+local function push(player: Instance, zone: Zone)
 	pushedEvent:FireAllClients(player, zone.inward, zone.center)
+	if Participants.isBot(player) then
+		slide(player, zone.inward, zone.center)
+	end
 	task.delay(cfg.PushTime, function()
 		if player.Parent and PlayerData.isInRound(player) and not PlayerData.isStunned(player) and not PlayerData.isImmune(player) then
 			PlayerData.stun(player)
@@ -73,10 +102,10 @@ local function push(player: Player, zone: Zone)
 end
 
 local function watch(zone: Zone, duration: number)
-	local pushed: { [Player]: boolean } = {}
+	local pushed: { [Instance]: boolean } = {}
 	local deadline = os.clock() + duration
 	while os.clock() < deadline do
-		for _, player in Players:GetPlayers() do
+		for _, player in Participants.list() do
 			if not pushed[player] and PlayerData.isInRound(player) then
 				local root = rootOf(player)
 				if root and inZone(zone, root.Position) then

@@ -1,9 +1,9 @@
 --!strict
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 
 local cfg = Config.Blob
 local arena = workspace:WaitForChild("Arena")
@@ -64,14 +64,12 @@ end
 local function nearestPlayer(position: Vector3): (Vector3?, number)
 	local best: Vector3? = nil
 	local bestDistance = math.huge
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		if player:GetAttribute("InRound") ~= true then
 			continue
 		end
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
+		local root = Participants.root(player)
+		if root then
 			local at = flat(root.Position)
 			local distance = (at - position).Magnitude
 			if distance < bestDistance then

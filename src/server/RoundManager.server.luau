@@ -1,9 +1,10 @@
 --!strict
 local HttpService = game:GetService("HttpService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local BlobAI = require(script.Parent:WaitForChild("BlobAI"))
 local Doors = require(script.Parent:WaitForChild("Doors"))
@@ -17,21 +18,36 @@ local resultsShownAt = math.huge
 local ready = false
 local starting = false
 
-readyEvent.OnServerEvent:Connect(function()
+local control = Instance.new("Folder")
+control.Name = "MatchControl"
+local startSignal = Instance.new("BindableEvent")
+startSignal.Name = "StartMatch"
+startSignal.Parent = control
+local lobbySignal = Instance.new("BindableEvent")
+lobbySignal.Name = "BackToLobby"
+lobbySignal.Parent = control
+control.Parent = ServerStorage
+
+local function backToLobby()
 	if workspace:GetAttribute("RoundState") == "Results" and os.clock() >= resultsShownAt then
 		ready = true
 	end
-end)
+end
+
+local function startMatch()
+	if workspace:GetAttribute("RoundState") == "Lobby" then
+		starting = true
+	end
+end
+
+readyEvent.OnServerEvent:Connect(backToLobby)
+lobbySignal.Event:Connect(backToLobby)
+startEvent.OnServerEvent:Connect(startMatch)
+startSignal.Event:Connect(startMatch)
 
 lobbyReadyEvent.OnServerEvent:Connect(function(player: Player, value: any)
 	if workspace:GetAttribute("RoundState") == "Lobby" and typeof(value) == "boolean" then
 		player:SetAttribute("LobbyReady", value)
-	end
-end)
-
-startEvent.OnServerEvent:Connect(function()
-	if workspace:GetAttribute("RoundState") == "Lobby" then
-		starting = true
 	end
 end)
 
@@ -45,12 +61,12 @@ local function setState(state: string, duration: number?)
 end
 
 local function enoughPlayers(): boolean
-	return #Players:GetPlayers() >= cfg.MinPlayers
+	return #Participants.list() >= cfg.MinPlayers
 end
 
-local function roundPlayers(): { Player }
+local function roundPlayers(): { Instance }
 	local list = {}
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		if PlayerData.isInRound(player) then
 			table.insert(list, player)
 		end
@@ -60,10 +76,10 @@ end
 
 local function standings(): { { name: string, userId: number, score: number, place: number } }
 	local list = {}
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		local total = player:GetAttribute("MatchBlobs")
 		if typeof(total) == "number" then
-			table.insert(list, { name = player.DisplayName, userId = player.UserId, score = total, place = 0 })
+			table.insert(list, { name = Participants.displayName(player), userId = Participants.userId(player), score = total, place = 0 })
 		end
 	end
 	table.sort(list, function(a, b)
@@ -84,7 +100,7 @@ end
 
 local function lobby()
 	BlobAI.clear()
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		player:SetAttribute("LobbyReady", false)
 	end
 	starting = false
@@ -120,7 +136,7 @@ local function countdown(extra: number)
 end
 
 local function play()
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		PlayerData.reset(player)
 		PlayerData.setInRound(player, true)
 		if player:GetAttribute("MatchBlobs") == nil then
@@ -152,7 +168,7 @@ local function play()
 end
 
 local function endRound()
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		if PlayerData.isInRound(player) then
 			local total = player:GetAttribute("MatchBlobs")
 			player:SetAttribute("MatchBlobs", (if typeof(total) == "number" then total else 0) + PlayerData.getBlobs(player))
@@ -176,7 +192,7 @@ end
 
 local function match()
 	workspace:SetAttribute("Results", "")
-	for _, player in Players:GetPlayers() do
+	for _, player in Participants.list() do
 		player:SetAttribute("MatchBlobs", nil)
 	end
 	workspace:SetAttribute("Round", 1)
@@ -197,7 +213,7 @@ while true do
 		warn("[RoundManager] match failed, back to lobby:\n" .. tostring(err))
 		pcall(BlobAI.clear)
 		pcall(Doors.close)
-		for _, player in Players:GetPlayers() do
+		for _, player in Participants.list() do
 			pcall(PlayerData.setInRound, player, false)
 		end
 		ready = false

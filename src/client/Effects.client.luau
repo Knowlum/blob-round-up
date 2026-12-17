@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Participants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Participants"))
 local Spoon = require(script.Parent:WaitForChild("Spoon"))
 local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
@@ -54,7 +55,7 @@ local orbits: { [Folder]: { BillboardGui } } = {}
 local stunLook = Config.Stun
 
 local function setStars(player: Instance)
-	local character = if player:IsA("Player") then player.Character else player
+	local character = Participants.character(player)
 	local head = character and character:FindFirstChild("Head")
 	if not head then
 		return
@@ -132,8 +133,8 @@ end
 
 RunService.RenderStepped:Connect(function()
 	local hidden = math.floor(os.clock() * Config.Bonk.BlinkHz * 2) % 2 == 1
-	for _, player in Players:GetPlayers() do
-		blink(player, player.Character, hidden)
+	for _, player in Participants.list() do
+		blink(player, Participants.character(player), hidden)
 	end
 	for character in blinking do
 		if not character.Parent then
@@ -142,7 +143,7 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-local function watchPlayer(player: Player)
+local function watchPlayer(player: Instance)
 	player:GetAttributeChangedSignal("Stunned"):Connect(function()
 		setStars(player)
 		Sounds.stun(player, player:GetAttribute("Stunned") == true)
@@ -155,17 +156,16 @@ local function watchPlayer(player: Player)
 		end
 		wasImmune = immune
 	end)
-	player.CharacterAdded:Connect(function(character: Model)
-		character:WaitForChild("Head")
-		setStars(player)
-	end)
+	if player:IsA("Player") then
+		player.CharacterAdded:Connect(function(character: Model)
+			character:WaitForChild("Head")
+			setStars(player)
+		end)
+	end
 	setStars(player)
 end
 
-Players.PlayerAdded:Connect(watchPlayer)
-for _, player in Players:GetPlayers() do
-	watchPlayer(player)
-end
+Participants.watch(watchPlayer)
 
 local function watchBlob(blob: Instance)
 	blob:GetAttributeChangedSignal("State"):Connect(function()
@@ -181,7 +181,7 @@ for _, blob in blobFolder:GetChildren() do
 	watchBlob(blob)
 end
 
-resultEvent.OnClientEvent:Connect(function(player: Player, result: string, position: Vector3, extra: any, dropped: any)
+resultEvent.OnClientEvent:Connect(function(player: Instance, result: string, position: Vector3, extra: any, dropped: any)
 	local target: Instance? = if typeof(extra) == "Instance" then extra else nil
 	if result == "Start" then
 		if player ~= Players.LocalPlayer then
@@ -214,8 +214,8 @@ local faded: { [Model]: number } = {}
 
 RunService.RenderStepped:Connect(function()
 	local playing = workspace:GetAttribute("RoundState") == "Play"
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
+	for _, player in Participants.list() do
+		local character = Participants.character(player)
 		if character then
 			local target = if playing and player:GetAttribute("InRound") ~= true then 0.6 else 0
 			if (faded[character] or 0) ~= target then
